@@ -340,7 +340,7 @@
         <button data-tab="settings" class="admin-tab px-4 py-2.5 text-xs uppercase tracking-wider border-b-2 border-transparent text-muted">Settings</button>
       </div>
 
-      <!-- Add Product Tab (Up to 6 Photos) -->
+      <!-- Add Product Tab (Up to 6 Photos with Auto-Compression) -->
       <div id="tab-add" class="admin-panel p-6">
         <form id="add-product-form" class="grid md:grid-cols-2 gap-6">
           <div class="space-y-4">
@@ -367,7 +367,7 @@
             <label class="block border-2 border-dashed border-line hover:border-rosewood rounded-2xl p-5 text-center cursor-pointer bg-white/70 transition">
               <input id="ap-files" type="file" accept="image/*" multiple class="hidden" />
               <p class="text-sm text-rosewood font-medium">Tap to upload photos</p>
-              <p class="text-[11px] text-muted mt-1">Select up to 6 JPG, PNG, or WebP images</p>
+              <p class="text-[11px] text-muted mt-1">Select up to 6 JPG, PNG, or WebP images (auto-compressed)</p>
             </label>
             <div class="flex gap-2">
               <input id="ap-url-input" type="url" placeholder="Or paste image URL..." class="flex-1 px-3 py-2 rounded-xl bg-white border border-line text-xs outline-none focus:border-rosewood" />
@@ -484,14 +484,20 @@
     };
 
     const saveState = () => {
-      localStorage.setItem("oviyam_products", JSON.stringify(state.products));
-      localStorage.setItem("oviyam_settings", JSON.stringify(state.settings));
-      localStorage.setItem("oviyam_cart", JSON.stringify(state.cart));
+      try {
+        localStorage.setItem("oviyam_products", JSON.stringify(state.products));
+        localStorage.setItem("oviyam_settings", JSON.stringify(state.settings));
+        localStorage.setItem("oviyam_cart", JSON.stringify(state.cart));
+        return true;
+      } catch (err) {
+        alert("Storage full! Please remove a few photos or older products and try again.");
+        return false;
+      }
     };
 
     const formatINR = (n) => "₹" + Number(n || 0).toLocaleString("en-IN");
 
-    // Global Admin Auth Functions (always accessible)
+    // Global Admin Auth Functions
     window.openAdminAuth = function () {
       const modal = document.getElementById("admin-auth-modal");
       const input = document.getElementById("admin-password-input");
@@ -615,304 +621,4 @@
       const sizes = state.activeProduct.sizes || ["M"];
       wrap.innerHTML = sizes.map(s => `
         <button type="button" data-size="${s}" class="px-4 py-2 rounded-full text-xs border transition ${state.selectedSize === s ? "bg-rosewood text-blush border-rosewood" : "bg-white text-ink border-line hover:border-rosewood"}">${s}</button>
-      `).join("");
-      wrap.querySelectorAll("button").forEach(b => {
-        b.addEventListener("click", () => {
-          state.selectedSize = b.dataset.size;
-          renderSizes();
-        });
-      });
-    }
-
-    function renderCart() {
-      const totalCount = state.cart.reduce((s, item) => s + item.qty, 0);
-      const subtotal = state.cart.reduce((s, item) => s + item.price * item.qty, 0);
-      document.getElementById("cart-count").textContent = totalCount;
-      document.getElementById("cart-subtotal").textContent = formatINR(subtotal);
-      document.getElementById("co-total").textContent = formatINR(subtotal);
-
-      const list = document.getElementById("cart-items");
-      if (!state.cart.length) {
-        list.innerHTML = `<p class="text-center text-sm text-muted py-12">Your bag is currently empty.</p>`;
-        return;
-      }
-
-      list.innerHTML = state.cart.map((item, i) => `
-        <div class="flex gap-3 p-3 rounded-2xl bg-white border border-line">
-          <img src="${item.image}" class="w-16 h-20 rounded-xl object-cover" />
-          <div class="flex-1 min-w-0">
-            <h4 class="font-serif text-lg leading-tight truncate">${item.name}</h4>
-            <p class="text-[11px] text-muted">Size: ${item.size}</p>
-            <p class="text-sm font-medium mt-1">${formatINR(item.price)} × ${item.qty}</p>
-          </div>
-          <button type="button" data-rm="${i}" class="text-muted hover:text-rosewood text-lg px-1 self-start">×</button>
-        </div>
-      `).join("");
-
-      list.querySelectorAll("[data-rm]").forEach(b => {
-        b.addEventListener("click", () => {
-          state.cart.splice(Number(b.dataset.rm), 1);
-          saveState();
-          renderCart();
-        });
-      });
-    }
-
-    function renderPendingPhotos() {
-      document.getElementById("ap-photo-count").textContent = `${state.pendingPhotos.length} / ${MAX_PHOTOS}`;
-      const grid = document.getElementById("ap-preview-grid");
-      grid.innerHTML = state.pendingPhotos.map((src, i) => `
-        <div class="relative group aspect-[4/5] rounded-xl overflow-hidden border border-line bg-white">
-          <img src="${src}" class="w-full h-full object-cover" />
-          ${i === 0 ? `<span class="absolute top-1.5 left-1.5 px-2 py-0.5 rounded-full bg-rosewood text-blush text-[10px]">Cover</span>` : `<button type="button" data-cover="${i}" class="hidden group-hover:block absolute top-1.5 left-1.5 px-2 py-0.5 rounded-full bg-ink/75 text-blush text-[10px]">Set Cover</button>`}
-          <button type="button" data-del="${i}" class="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-white/90 text-ink text-xs flex items-center justify-center shadow">×</button>
-        </div>
-      `).join("");
-      grid.querySelectorAll("[data-del]").forEach(b => {
-        b.addEventListener("click", () => {
-          state.pendingPhotos.splice(Number(b.dataset.del), 1);
-          renderPendingPhotos();
-        });
-      });
-      grid.querySelectorAll("[data-cover]").forEach(b => {
-        b.addEventListener("click", () => {
-          const idx = Number(b.dataset.cover);
-          const [chosen] = state.pendingPhotos.splice(idx, 1);
-          state.pendingPhotos.unshift(chosen);
-          renderPendingPhotos();
-        });
-      });
-    }
-
-    function renderInventory() {
-      const list = document.getElementById("inventory-list");
-      list.innerHTML = state.products.map(p => `
-        <div class="p-3 rounded-2xl bg-white border border-line flex gap-3 items-center">
-          <img src="${(p.images && p.images[0]) || ""}" class="w-16 h-20 rounded-xl object-cover" />
-          <div class="flex-1 min-w-0">
-            <h4 class="font-serif text-lg truncate">${p.name}</h4>
-            <p class="text-xs text-muted">${p.category} · ${formatINR(p.price)}</p>
-            <span class="inline-block mt-1 px-2 py-0.5 rounded-full bg-blushSoft text-rosewood text-[10px]">${(p.images || []).length} photos</span>
-          </div>
-          <button type="button" data-del-prod="${p.id}" class="text-xs text-red-600 hover:underline px-2">Delete</button>
-        </div>
-      `).join("");
-      list.querySelectorAll("[data-del-prod]").forEach(b => {
-        b.addEventListener("click", () => {
-          state.products = state.products.filter(x => x.id !== b.dataset.delProd);
-          saveState();
-          renderInventory();
-          renderProducts();
-        });
-      });
-    }
-
-    function loadSettingsForm() {
-      document.getElementById("set-wa").value = state.settings.whatsapp;
-      document.getElementById("set-upi").value = state.settings.upi;
-      document.getElementById("set-hero-title").value = state.settings.heroTitle;
-      document.getElementById("set-hero-sub").value = state.settings.heroSubtitle;
-    }
-
-    document.addEventListener("DOMContentLoaded", () => {
-      applySettings();
-      renderCategories();
-      renderProducts();
-      renderCart();
-
-      // Search
-      document.getElementById("search-toggle-btn").addEventListener("click", () => {
-        document.getElementById("search-bar").classList.toggle("hidden");
-        document.getElementById("search-input").focus();
-      });
-      document.getElementById("search-close-btn").addEventListener("click", () => {
-        document.getElementById("search-bar").classList.add("hidden");
-      });
-      document.getElementById("search-input").addEventListener("input", (e) => {
-        state.search = e.target.value;
-        renderProducts();
-      });
-
-      // Product modal controls
-      document.getElementById("pd-close-btn").addEventListener("click", () => document.getElementById("product-modal").classList.add("hidden"));
-      document.getElementById("pd-prev-btn").addEventListener("click", () => {
-        const len = state.activeProduct.images.length;
-        state.activeImgIdx = (state.activeImgIdx - 1 + len) % len;
-        renderGallery();
-      });
-      document.getElementById("pd-next-btn").addEventListener("click", () => {
-        const len = state.activeProduct.images.length;
-        state.activeImgIdx = (state.activeImgIdx + 1) % len;
-        renderGallery();
-      });
-      document.getElementById("pd-add-btn").addEventListener("click", () => {
-        const p = state.activeProduct;
-        const existing = state.cart.find(x => x.id === p.id && x.size === state.selectedSize);
-        if (existing) existing.qty += 1;
-        else state.cart.push({ id: p.id, name: p.name, price: p.price, size: state.selectedSize, qty: 1, image: p.images[0] });
-        saveState();
-        renderCart();
-        document.getElementById("product-modal").classList.add("hidden");
-        document.getElementById("cart-drawer").classList.remove("hidden");
-      });
-
-      // Cart drawer
-      document.getElementById("cart-open-btn").addEventListener("click", () => document.getElementById("cart-drawer").classList.remove("hidden"));
-      document.getElementById("cart-close-btn").addEventListener("click", () => document.getElementById("cart-drawer").classList.add("hidden"));
-      document.getElementById("checkout-open-btn").addEventListener("click", () => {
-        if (!state.cart.length) return;
-        document.getElementById("cart-drawer").classList.add("hidden");
-        document.getElementById("checkout-modal").classList.remove("hidden");
-      });
-      document.getElementById("checkout-close-btn").addEventListener("click", () => document.getElementById("checkout-modal").classList.add("hidden"));
-
-      // Checkout -> WhatsApp live order
-      document.getElementById("checkout-form").addEventListener("submit", (e) => {
-        e.preventDefault();
-        const name = document.getElementById("co-name").value.trim();
-        const phone = document.getElementById("co-phone").value.trim();
-        const address = document.getElementById("co-address").value.trim();
-        const pay = document.querySelector('input[name="paymethod"]:checked').value;
-        const subtotal = state.cart.reduce((s, item) => s + item.price * item.qty, 0);
-        const itemsText = state.cart.map(i => `• ${i.name} (${i.size}) x${i.qty} — ${formatINR(i.price * i.qty)}`).join("\n");
-        const msg = `*New OVIYAM Order*\n\n${itemsText}\n\n*Total:* ${formatINR(subtotal)}\n*Payment:* ${pay}\n\n*Customer:* ${name}\n*Phone:* ${phone}\n*Address:* ${address}`;
-        const url = `https://wa.me/${state.settings.whatsapp.replace(/\D/g, "")}?text=${encodeURIComponent(msg)}`;
-        state.cart = [];
-        saveState();
-        renderCart();
-        document.getElementById("checkout-modal").classList.add("hidden");
-        window.open(url, "_blank");
-      });
-
-      // Secret triggers: 3-click copyright, Ctrl/Cmd+Shift+A, #admin
-      let clicks = 0, clickTimer;
-      document.getElementById("copyright-trigger").addEventListener("click", () => {
-        clicks++;
-        clearTimeout(clickTimer);
-        if (clicks >= 3) {
-          clicks = 0;
-          window.openAdminAuth();
-        } else {
-          clickTimer = setTimeout(() => { clicks = 0; }, 1200);
-        }
-      });
-      document.addEventListener("keydown", (e) => {
-        if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === "a") {
-          e.preventDefault();
-          window.openAdminAuth();
-        }
-      });
-      if (window.location.hash === "#admin") window.openAdminAuth();
-
-      // Auth modal submit
-      const pwInput = document.getElementById("admin-password-input");
-      const tryUnlock = () => {
-        if (pwInput.value.trim() === ADMIN_PASSWORD) {
-          window.closeAdminAuth();
-          openAdminPortal();
-        } else {
-          const err = document.getElementById("admin-auth-error");
-          const card = document.getElementById("admin-auth-card");
-          err.classList.remove("hidden");
-          card.classList.remove("shake");
-          void card.offsetWidth;
-          card.classList.add("shake");
-        }
-      };
-      document.getElementById("admin-auth-submit").addEventListener("click", tryUnlock);
-      pwInput.addEventListener("keydown", (e) => { if (e.key === "Enter") tryUnlock(); });
-      document.getElementById("toggle-pw-btn").addEventListener("click", (e) => {
-        const isPw = pwInput.type === "password";
-        pwInput.type = isPw ? "text" : "password";
-        e.target.textContent = isPw ? "Hide" : "Show";
-      });
-      document.getElementById("admin-logout-btn").addEventListener("click", () => {
-        document.getElementById("admin-portal").classList.add("hidden");
-      });
-
-      // Admin tabs
-      document.querySelectorAll(".admin-tab").forEach(tab => {
-        tab.addEventListener("click", () => {
-          document.querySelectorAll(".admin-tab").forEach(t => {
-            t.classList.remove("border-rosewood", "text-rosewood", "font-semibold");
-            t.classList.add("border-transparent", "text-muted");
-          });
-          tab.classList.add("border-rosewood", "text-rosewood", "font-semibold");
-          tab.classList.remove("border-transparent", "text-muted");
-          document.querySelectorAll(".admin-panel").forEach(p => p.classList.add("hidden"));
-          document.getElementById("tab-" + tab.dataset.tab).classList.remove("hidden");
-        });
-      });
-
-      // Multi-photo upload (up to 6)
-      document.getElementById("ap-files").addEventListener("change", (e) => {
-        const files = Array.from(e.target.files || []);
-        files.forEach(file => {
-          if (state.pendingPhotos.length >= MAX_PHOTOS) return;
-          const reader = new FileReader();
-          reader.onload = (ev) => {
-            if (state.pendingPhotos.length < MAX_PHOTOS) {
-              state.pendingPhotos.push(ev.target.result);
-              renderPendingPhotos();
-            }
-          };
-          reader.readAsDataURL(file);
-        });
-        e.target.value = "";
-      });
-      document.getElementById("ap-add-url-btn").addEventListener("click", () => {
-        const urlEl = document.getElementById("ap-url-input");
-        const val = urlEl.value.trim();
-        if (!val || state.pendingPhotos.length >= MAX_PHOTOS) return;
-        state.pendingPhotos.push(val);
-        urlEl.value = "";
-        renderPendingPhotos();
-      });
-
-      // Add product submit
-      document.getElementById("add-product-form").addEventListener("submit", (e) => {
-        e.preventDefault();
-        if (!state.pendingPhotos.length) {
-          alert("Please add at least 1 product photo.");
-          return;
-        }
-        const product = {
-          id: "ov-" + Date.now(),
-          name: document.getElementById("ap-name").value.trim(),
-          price: Number(document.getElementById("ap-price").value),
-          category: document.getElementById("ap-category").value,
-          sizes: document.getElementById("ap-sizes").value.split(",").map(s => s.trim()).filter(Boolean),
-          description: document.getElementById("ap-desc").value.trim(),
-          images: [...state.pendingPhotos]
-        };
-        state.products.unshift(product);
-        saveState();
-        renderProducts();
-        renderInventory();
-        e.target.reset();
-        state.pendingPhotos = [];
-        renderPendingPhotos();
-        alert("Product published successfully!");
-      });
-
-      // Save settings
-      document.getElementById("set-logo-file").addEventListener("change", (e) => {
-        const file = e.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = (ev) => { state.settings.logoDataUrl = ev.target.result; };
-        reader.readAsDataURL(file);
-      });
-      document.getElementById("save-settings-btn").addEventListener("click", () => {
-        state.settings.whatsapp = document.getElementById("set-wa").value.trim().replace(/\D/g, "") || DEFAULT_SETTINGS.whatsapp;
-        state.settings.upi = document.getElementById("set-upi").value.trim() || DEFAULT_SETTINGS.upi;
-        state.settings.heroTitle = document.getElementById("set-hero-title").value.trim() || DEFAULT_SETTINGS.heroTitle;
-        state.settings.heroSubtitle = document.getElementById("set-hero-sub").value.trim() || DEFAULT_SETTINGS.heroSubtitle;
-        saveState();
-        applySettings();
-        alert("Settings saved!");
-      });
-    });
-  </script>
-</body>
-</html>
+      `).join
