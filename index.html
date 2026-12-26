@@ -1216,42 +1216,79 @@
         }
       } catch (err) { console.warn("Firebase init error:", err); }
 
+      function saveProductToCloud(product) {
+        if (!db || !product || !product.id) return Promise.resolve();
+        return db.collection("oviyam_products").doc(String(product.id)).set(product)
+          .catch(function (e) {
+            console.warn("Product cloud save failed:", e);
+            toast("Cloud sync warning: " + (e.message || "Check size/connection"));
+          });
+      }
+
+      function deleteProductFromCloud(id) {
+        if (!db || !id) return Promise.resolve();
+        return db.collection("oviyam_products").doc(String(id)).delete()
+          .catch(function (e) { console.warn("Product cloud delete failed:", e); });
+      }
+
+      function saveSettingsToCloud() {
+        if (!db) return Promise.resolve();
+        return db.collection("oviyam").doc("settings").set(state.settings)
+          .catch(function (e) {
+            console.warn("Settings cloud save failed:", e);
+            toast("Settings sync warning: " + (e.message || "Check connection"));
+          });
+      }
+
       function syncToCloud() {
         if (!db) return;
-        try {
-          db.collection("oviyam").doc("storefront").set({
-            products: state.products,
-            settings: state.settings,
-            updatedAt: new Date().toISOString()
-          }).catch(function (e) { console.warn("Cloud sync failed:", e); });
-        } catch (e) {}
+        saveSettingsToCloud();
+        if (Array.isArray(state.products)) {
+          state.products.forEach(function (p) { saveProductToCloud(p); });
+        }
       }
 
       function listenToCloud() {
         if (!db) return;
-        db.collection("oviyam").doc("storefront").onSnapshot(function (doc) {
+        // Listen to settings document
+        db.collection("oviyam").doc("settings").onSnapshot(function (doc) {
           if (doc.exists) {
             var data = doc.data();
-            if (data && Array.isArray(data.products) && data.products.length) {
-              state.products = data.products;
+            if (data && typeof data === "object") {
+              state.settings = Object.assign({}, state.settings, data);
+              try { localStorage.setItem("oviyam_v2_settings", JSON.stringify(state.settings)); } catch (e) {}
+              applyStoreSettings();
             }
-            if (data && data.settings && typeof data.settings === "object") {
-              state.settings = Object.assign({}, state.settings, data.settings);
-            }
+          }
+        }, function (err) { console.warn("Settings listener error:", err); });
+
+        // Listen to individual products collection (avoids 1 MB single-doc limit)
+        db.collection("oviyam_products").onSnapshot(function (snapshot) {
+          if (snapshot.empty) return;
+          var cloudProducts = [];
+          snapshot.forEach(function (doc) {
+            var d = doc.data();
+            if (d && d.id) cloudProducts.push(d);
+          });
+          if (cloudProducts.length) {
+            // Sort newest first if timestamp id exists
+            cloudProducts.sort(function (a, b) {
+              var ta = String(a.id).startsWith("ov-") ? Number(String(a.id).slice(3)) : 0;
+              var tb = String(b.id).startsWith("ov-") ? Number(String(b.id).slice(3)) : 0;
+              return tb - ta;
+            });
+            state.products = cloudProducts;
             try {
               localStorage.setItem("oviyam_v2_products", JSON.stringify(state.products));
-              localStorage.setItem("oviyam_v2_settings", JSON.stringify(state.settings));
+              localStorage.setItem("oviyam_products", JSON.stringify(state.products));
             } catch (e) {}
-            applyStoreSettings();
             renderHome();
             if (state.page === "shop") renderShop();
             if (document.getElementById("admin-portal-modal").classList.contains("open")) {
               renderAdminInventory();
             }
           }
-        }, function (err) {
-          console.warn("Firestore listener error:", err);
-        });
+        }, function (err) { console.warn("Products listener error:", err); });
       }
 
       function load(k, fb) { try { var r = localStorage.getItem(k); return r ? JSON.parse(r) : fb; } catch (e) { return fb; } }
@@ -1263,7 +1300,6 @@
           localStorage.setItem("oviyam_v2_bag", JSON.stringify(state.bag));
           localStorage.setItem("oviyam_v2_settings", JSON.stringify(state.settings));
         } catch (e) {}
-        syncToCloud();
       }
 
       var state = {
@@ -1757,7 +1793,7 @@
             e.target.value = "";
             return;
           }
-          compressPhoto(files[i], 720, 0.7).then(function (dataUrl) {
+          compressPhoto(files[i], 640, 0.62).then(function (dataUrl) {
             pendingPhotos.push(dataUrl);
             renderPendingPhotos();
             i++;
@@ -1802,6 +1838,7 @@
             var id = btn.getAttribute("data-inv-del");
             state.products = state.products.filter(function (x) { return x.id !== id; });
             save();
+            deleteProductFromCloud(id);
             renderHome();
             if (state.page === "shop") renderShop();
             renderAdminInventory();
@@ -1846,6 +1883,7 @@
 
         function finishSave() {
           save();
+          saveSettingsToCloud();
           applyStoreSettings();
           toast("Storefront updated!");
         }
@@ -1871,6 +1909,7 @@
         state.settings.rzpKey = document.getElementById("set-rzp").value.trim() || DEFAULT_RZP;
         state.settings.whatsapp = document.getElementById("set-wa").value.trim().replace(/\D/g, "") || "917306314164";
         save();
+        saveSettingsToCloud();
         toast("Payment settings saved!");
       });
 
@@ -1882,7 +1921,7 @@
         }
         var szRaw = document.getElementById("ap-sizes").value;
         var szList = szRaw.split(",").map(function (s) { return s.trim(); }).filter(Boolean);
-        state.products.unshift({
+        var newProd = {
           id: "ov-" + Date.now(),
           name: document.getElementById("ap-name").value.trim(),
           price: Number(document.getElementById("ap-price").value),
@@ -1894,8 +1933,10 @@
           fabric: "Handpicked Studio Fabric",
           desc: document.getElementById("ap-desc").value.trim() || "Limited edition piece by A.S Studio.",
           images: pendingPhotos.slice()
-        });
+        };
+        state.products.unshift(newProd);
         save();
+        saveProductToCloud(newProd);
         renderHome();
         if (state.page === "shop") renderShop();
         e.target.reset();
@@ -1945,6 +1986,7 @@
               state.wishlist = data.wishlist;
             }
             save();
+            syncToCloud();
             applyStoreSettings();
             renderHome();
             if (state.page === "shop") renderShop();
