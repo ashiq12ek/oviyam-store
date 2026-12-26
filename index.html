@@ -32,6 +32,18 @@
   </script>
   <style>
     html { scroll-behavior: smooth; }
+    @keyframes marqueeSlow {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    .marquee-track {
+      display: flex;
+      width: max-content;
+      animation: marqueeSlow 26s linear infinite;
+    }
+    .marquee-track:hover { animation-play-state: paused; }
+    .story-snap { scroll-snap-type: x mandatory; }
+    .story-card { scroll-snap-align: start; }
     body { background: #FDF3EE; color: #3D2626; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
     .touch-fast { touch-action: manipulation; }
     @keyframes shake {
@@ -135,6 +147,73 @@
       </div>
     </section>
 
+    <!-- Elegant Editorial Stories Strip -->
+    <section class="border-b border-line bg-blushSoft/45 py-8 overflow-hidden">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-5 flex items-center justify-between">
+        <div>
+          <p class="text-[10px] uppercase tracking-[0.28em] text-rosewood font-medium">Lookbook &amp; Stories</p>
+          <h2 class="font-serif text-2xl sm:text-3xl font-medium text-ink">Inside the Atelier</h2>
+        </div>
+        <span class="text-[10px] uppercase tracking-[0.22em] text-muted hidden sm:inline">Swipe to explore →</span>
+      </div>
+
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex gap-4 overflow-x-auto no-scrollbar story-snap pb-2">
+          <a href="#collection" class="story-card shrink-0 w-40 sm:w-48 group">
+            <div class="aspect-[3/4] rounded-2xl overflow-hidden border border-line bg-white shadow-sm">
+              <img src="https://images.unsplash.com/photo-1595777457583-95e059d581b8?auto=format&fit=crop&w=600&q=80" alt="Couture Gowns" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
+            </div>
+            <p class="font-serif text-base mt-2 text-ink group-hover:text-rosewood transition">Couture Gowns</p>
+            <p class="text-[10px] uppercase tracking-[0.18em] text-muted">Evening Drapes</p>
+          </a>
+          <a href="#collection" class="story-card shrink-0 w-40 sm:w-48 group">
+            <div class="aspect-[3/4] rounded-2xl overflow-hidden border border-line bg-white shadow-sm">
+              <img src="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=600&q=80" alt="Pure Linen" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
+            </div>
+            <p class="font-serif text-base mt-2 text-ink group-hover:text-rosewood transition">Pure Linen Edit</p>
+            <p class="text-[10px] uppercase tracking-[0.18em] text-muted">Breathable Luxe</p>
+          </a>
+          <a href="#collection" class="story-card shrink-0 w-40 sm:w-48 group">
+            <div class="aspect-[3/4] rounded-2xl overflow-hidden border border-line bg-white shadow-sm">
+              <img src="https://images.unsplash.com/photo-1583391733956-3750e0ff4e8b?auto=format&fit=crop&w=600&q=80" alt="Silk Anarkalis" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
+            </div>
+            <p class="font-serif text-base mt-2 text-ink group-hover:text-rosewood transition">Silk Elegance</p>
+            <p class="text-[10px] uppercase tracking-[0.18em] text-muted">Festive Grace</p>
+          </a>
+          <a href="#collection" class="story-card shrink-0 w-40 sm:w-48 group">
+            <div class="aspect-[3/4] rounded-2xl overflow-hidden border border-line bg-white shadow-sm">
+              <img src="https://images.unsplash.com/photo-1496747611176-843222e1e57c?auto=format&fit=crop&w=600&q=80" alt="Everyday Essentials" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
+            </div>
+            <p class="font-serif text-base mt-2 text-ink group-hover:text-rosewood transition">Minimal Slips</p>
+            <p class="text-[10px] uppercase tracking-[0.18em] text-muted">Timeless Basics</p>
+          </a>
+          <a href="#collection" class="story-card shrink-0 w-40 sm:w-48 group">
+            <div class="aspect-[3/4] rounded-2xl overflow-hidden border border-line bg-white shadow-sm">
+              <img src="https://images.unsplash.com/photo-1566174053879-31528523f8ae?auto=format&fit=crop&w=600&q=80" alt="Signature Craft" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
+            </div>
+            <p class="font-serif text-base mt-2 text-ink group-hover:text-rosewood transition">Small-Batch Craft</p>
+            <p class="text-[10px] uppercase tracking-[0.18em] text-muted">By A.S Studio</p>
+          </a>
+        </div>
+      </div>
+
+      <!-- Subtle scrolling ticker -->
+      <div class="mt-7 border-t border-b border-line/70 py-2.5 bg-blush/80 overflow-hidden">
+        <div class="marquee-track text-[10px] uppercase tracking-[0.28em] text-rosewood/90 font-medium gap-10">
+          <span>OVIYAM by A.S Studio</span><span>✦</span>
+          <span>100% Authentic Ladies Wear</span><span>✦</span>
+          <span>Cash on Delivery (₹100 Advance)</span><span>✦</span>
+          <span>3-Day Return &amp; Exchange</span><span>✦</span>
+          <span>Complimentary Shipping Above ₹2,999</span><span>✦</span>
+          <span>OVIYAM by A.S Studio</span><span>✦</span>
+          <span>100% Authentic Ladies Wear</span><span>✦</span>
+          <span>Cash on Delivery (₹100 Advance)</span><span>✦</span>
+          <span>3-Day Return &amp; Exchange</span><span>✦</span>
+          <span>Complimentary Shipping Above ₹2,999</span><span>✦</span>
+        </div>
+      </div>
+    </section>
+
     <!-- Collection -->
     <section id="collection" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-10">
@@ -193,7 +272,7 @@
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] text-muted">
         <p id="copyright-trigger" class="select-none cursor-default touch-fast">© 2026 OVIYAM by A.S Studio. All rights reserved.</p>
         <div class="flex items-center gap-3">
-          <span>Payments Secured via Razorpay</span>
+          <span>COD (₹100 Advance) · Secured via Razorpay</span>
           <button
             id="footer-secret-lock-btn"
             type="button"
@@ -286,20 +365,31 @@
         <input required id="co-name" type="text" placeholder="Full Name" class="w-full px-4 py-3 rounded-xl bg-white border border-line text-sm outline-none focus:border-rosewood" />
         <input required id="co-phone" type="tel" placeholder="WhatsApp / Mobile Number" class="w-full px-4 py-3 rounded-xl bg-white border border-line text-sm outline-none focus:border-rosewood" />
         <textarea required id="co-address" rows="3" placeholder="Full Delivery Address &amp; Pincode" class="w-full px-4 py-3 rounded-xl bg-white border border-line text-sm outline-none focus:border-rosewood"></textarea>
-        <div class="pt-1">
-          <p class="text-xs uppercase tracking-[0.18em] text-muted mb-2">Payment Method</p>
+        <div class="pt-1 space-y-2">
+          <p class="text-xs uppercase tracking-[0.18em] text-muted">Payment Method</p>
           <div class="grid grid-cols-1 gap-2 text-xs">
-            <label class="flex items-center gap-2 p-3 rounded-xl bg-white border border-rosewood cursor-pointer">
-              <input type="radio" name="paymethod" value="Razorpay Online" checked class="accent-rosewood" /> Pay Online (UPI / GPay / PhonePe / Cards via Razorpay)
+            <label id="pm-label-full" class="flex items-start gap-2.5 p-3 rounded-xl bg-white border border-rosewood cursor-pointer transition">
+              <input type="radio" name="paymethod" value="full" checked class="accent-rosewood mt-0.5" />
+              <div>
+                <div class="font-semibold text-ink">Full Online Payment</div>
+                <div class="text-[11px] text-muted">Pay full amount via UPI / GPay / PhonePe / Cards (Razorpay)</div>
+              </div>
+            </label>
+            <label id="pm-label-cod" class="flex items-start gap-2.5 p-3 rounded-xl bg-white border border-line cursor-pointer transition">
+              <input type="radio" name="paymethod" value="partial_cod" class="accent-rosewood mt-0.5" />
+              <div>
+                <div class="font-semibold text-ink">Cash on Delivery (<span id="cod-adv-label">₹100</span> Advance)</div>
+                <div class="text-[11px] text-muted">Pay shipping advance online now; pay the balance amount on delivery</div>
+              </div>
             </label>
           </div>
-          <p id="co-upi-display" class="text-xs text-rosewood mt-2 bg-blushSoft/80 px-3 py-2 rounded-lg">Secured by Razorpay Checkout</p>
+          <div id="co-summary-box" class="text-xs bg-blushSoft/80 px-3.5 py-2.5 rounded-xl space-y-1 border border-line/70">
+            <div class="flex justify-between text-muted"><span>Order Total</span><span id="co-total">₹0</span></div>
+            <div id="co-adv-row" class="hidden flex justify-between font-medium text-rosewood"><span>Advance Payable Now</span><span id="co-advance">₹100</span></div>
+            <div id="co-bal-row" class="hidden flex justify-between font-medium text-ink"><span>Balance on Delivery (COD)</span><span id="co-balance">₹0</span></div>
+          </div>
         </div>
-        <div class="flex items-center justify-between text-sm font-semibold pt-2 border-t border-line">
-          <span>Order Total</span>
-          <span id="co-total">₹0</span>
-        </div>
-        <button type="submit" class="w-full py-3.5 rounded-full bg-rosewood hover:bg-rosewoodDark text-blush text-xs uppercase tracking-[0.2em] font-semibold transition">Pay Now via Razorpay</button>
+        <button id="co-submit-btn" type="submit" class="w-full py-3.5 rounded-full bg-rosewood hover:bg-rosewoodDark text-blush text-xs uppercase tracking-[0.2em] font-semibold transition">Pay Now via Razorpay</button>
       </form>
     </div>
   </div>
@@ -386,6 +476,10 @@
           <input id="set-rzp-key" type="text" placeholder="rzp_live_..." class="w-full mt-1 px-4 py-3 rounded-xl bg-white border border-line text-sm outline-none focus:border-rosewood" />
         </div>
         <div>
+          <label class="text-xs uppercase tracking-wider text-muted">COD Advance / Shipping Charge (₹)</label>
+          <input id="set-cod-advance" type="number" min="1" placeholder="100" class="w-full mt-1 px-4 py-3 rounded-xl bg-white border border-line text-sm outline-none focus:border-rosewood" />
+        </div>
+        <div>
           <label class="text-xs uppercase tracking-wider text-muted">WhatsApp Business Number (with country code)</label>
           <input id="set-wa" type="text" placeholder="917306314164" class="w-full mt-1 px-4 py-3 rounded-xl bg-white border border-line text-sm outline-none focus:border-rosewood" />
         </div>
@@ -439,12 +533,13 @@
       },
       terms: {
         title: "Terms & Conditions",
-        body: "<p>Welcome to <strong>OVIYAM by A.S Studio</strong>. By accessing or purchasing from our website, you agree to the following terms:</p><ul class='list-disc pl-5 space-y-1'><li>All product prices are listed in Indian Rupees (INR ₹).</li><li>We strive to display accurate product colours and details; slight variations may occur due to lighting and screen settings.</li><li>Orders are confirmed only upon successful payment via Razorpay.</li><li>We reserve the right to cancel or refuse an order in rare cases of stock unavailability or pricing errors, in which case a full refund will be initiated promptly.</li><li>All content, images, and branding on this site belong to OVIYAM, a ladies brand under A.S Studio.</li></ul><p>Any disputes shall be subject to the jurisdiction of courts in Kerala, India.</p>"
+        body: "<p>Welcome to <strong>OVIYAM by A.S Studio</strong>. By accessing or purchasing from our website, you agree to the following terms:</p><ul class='list-disc pl-5 space-y-1'><li>All product prices are listed in Indian Rupees (INR ₹).</li><li>We strive to display accurate product colours and details; slight variations may occur due to lighting and screen settings.</li><li>Orders are confirmed upon successful full payment via Razorpay, or upon paying the ₹100 advance shipping charge for Cash on Delivery (COD) orders (with the balance payable on delivery).</li><li>We reserve the right to cancel or refuse an order in rare cases of stock unavailability or pricing errors, in which case a full refund will be initiated promptly.</li><li>All content, images, and branding on this site belong to OVIYAM, a ladies brand under A.S Studio.</li></ul><p>Any disputes shall be subject to the jurisdiction of courts in Kerala, India.</p>"
       }
     };
 
     var DEFAULT_SETTINGS = {
       razorpayKeyId: RAZORPAY_KEY_ID,
+      codAdvance: 100,
       whatsapp: "917306314164",
       upi: "oviyam@upi",
       heroTitle: "Timeless Silhouettes, Crafted in Calm Elegance",
@@ -523,6 +618,9 @@
 
     if (!state.settings.razorpayKeyId) {
       state.settings.razorpayKeyId = RAZORPAY_KEY_ID;
+    }
+    if (!state.settings.codAdvance || Number(state.settings.codAdvance) < 1) {
+      state.settings.codAdvance = 100;
     }
 
     function saveState() {
@@ -742,8 +840,45 @@
       });
     }
 
+    function getCodAdvance(subtotal) {
+      var adv = Number(state.settings.codAdvance) || 100;
+      if (subtotal > 0 && adv > subtotal) return subtotal;
+      return adv;
+    }
+
+    function updateCheckoutSummary() {
+      var subtotal = state.cart.reduce(function (s, item) { return s + item.price * item.qty; }, 0);
+      var methodEl = document.querySelector('input[name="paymethod"]:checked');
+      var isCod = methodEl && methodEl.value === "partial_cod";
+      var adv = getCodAdvance(subtotal);
+      var bal = Math.max(0, subtotal - adv);
+
+      var advLabel = document.getElementById("cod-adv-label");
+      if (advLabel) advLabel.textContent = formatINR(adv);
+
+      document.getElementById("co-total").textContent = formatINR(subtotal);
+      document.getElementById("co-advance").textContent = formatINR(adv);
+      document.getElementById("co-balance").textContent = formatINR(bal);
+
+      document.getElementById("co-adv-row").classList.toggle("hidden", !isCod);
+      document.getElementById("co-bal-row").classList.toggle("hidden", !isCod);
+
+      document.getElementById("pm-label-full").classList.toggle("border-rosewood", !isCod);
+      document.getElementById("pm-label-full").classList.toggle("border-line", isCod);
+      document.getElementById("pm-label-cod").classList.toggle("border-rosewood", isCod);
+      document.getElementById("pm-label-cod").classList.toggle("border-line", !isCod);
+
+      var submitBtn = document.getElementById("co-submit-btn");
+      if (submitBtn) {
+        submitBtn.textContent = isCod
+          ? "Pay " + formatINR(adv) + " Advance & Confirm COD"
+          : "Pay " + formatINR(subtotal) + " Now via Razorpay";
+      }
+    }
+
     function loadSettingsForm() {
       document.getElementById("set-rzp-key").value = state.settings.razorpayKeyId || RAZORPAY_KEY_ID;
+      document.getElementById("set-cod-advance").value = state.settings.codAdvance || 100;
       document.getElementById("set-wa").value = state.settings.whatsapp;
       document.getElementById("set-upi").value = state.settings.upi;
       document.getElementById("set-hero-title").value = state.settings.heroTitle;
@@ -780,6 +915,14 @@
       });
     }
 
+    if ("scrollRestoration" in history) {
+      history.scrollRestoration = "manual";
+    }
+    window.addEventListener("load", function () {
+      if (!window.location.hash || window.location.hash === "#top") {
+        window.scrollTo({ top: 0, behavior: "instant" });
+      }
+    });
     document.addEventListener("DOMContentLoaded", function () {
       applySettings();
       renderCategories();
@@ -896,7 +1039,11 @@
       document.getElementById("checkout-open-btn").addEventListener("click", function () {
         if (!state.cart.length) return;
         document.getElementById("cart-drawer").classList.add("hidden");
+        updateCheckoutSummary();
         document.getElementById("checkout-modal").classList.remove("hidden");
+      });
+      document.querySelectorAll('input[name="paymethod"]').forEach(function (r) {
+        r.addEventListener("change", updateCheckoutSummary);
       });
       document.getElementById("checkout-close-btn").addEventListener("click", function () {
         document.getElementById("checkout-modal").classList.add("hidden");
@@ -919,26 +1066,44 @@
           return;
         }
 
+        var methodEl = document.querySelector('input[name="paymethod"]:checked');
+        var isCod = methodEl && methodEl.value === "partial_cod";
+        var adv = getCodAdvance(subtotal);
+        var payNowAmount = isCod ? adv : subtotal;
+        var balanceAmount = isCod ? Math.max(0, subtotal - adv) : 0;
+
         var options = {
           key: rzpKey,
-          amount: Math.round(subtotal * 100),
+          amount: Math.round(payNowAmount * 100),
           currency: "INR",
           name: "OVIYAM by A.S Studio",
-          description: "OVIYAM Ladies Fashion (by A.S Studio)",
+          description: isCod
+            ? "COD Advance Shipping Charge (Balance " + formatINR(balanceAmount) + " on Delivery)"
+            : "OVIYAM Ladies Fashion (by A.S Studio)",
           prefill: {
             name: name,
             contact: phone
           },
           notes: {
-            address: address
+            address: address,
+            payment_type: isCod ? "Partial COD (" + formatINR(adv) + " Advance)" : "Full Online Payment",
+            balance_on_delivery: formatINR(balanceAmount)
           },
           theme: {
             color: "#A84E4E"
           },
           handler: function (response) {
-            var msg = "*New PAID OVIYAM Order*\n\n" +
+            var paymentLines = isCod
+              ? "*Payment Mode:* Cash on Delivery (Partial Advance)\n" +
+                "*Order Total:* " + formatINR(subtotal) + "\n" +
+                "*Advance Paid Online:* " + formatINR(payNowAmount) + "\n" +
+                "*Balance to Pay on Delivery:* " + formatINR(balanceAmount) + "\n"
+              : "*Payment Mode:* Full Online Payment\n" +
+                "*Total Paid:* " + formatINR(subtotal) + "\n";
+
+            var msg = (isCod ? "*New COD (Advance Paid) OVIYAM Order*\n\n" : "*New PAID OVIYAM Order*\n\n") +
               itemsText + "\n\n" +
-              "*Total Paid:* " + formatINR(subtotal) + "\n" +
+              paymentLines +
               "*Razorpay Payment ID:* " + response.razorpay_payment_id + "\n\n" +
               "*Customer:* " + name + "\n" +
               "*Phone:* " + phone + "\n" +
@@ -1034,6 +1199,7 @@
 
       document.getElementById("save-settings-btn").addEventListener("click", function () {
         state.settings.razorpayKeyId = document.getElementById("set-rzp-key").value.trim() || RAZORPAY_KEY_ID;
+        state.settings.codAdvance = Math.max(1, Number(document.getElementById("set-cod-advance").value) || 100);
         state.settings.whatsapp = document.getElementById("set-wa").value.trim().replace(/\D/g, "") || DEFAULT_SETTINGS.whatsapp;
         state.settings.upi = document.getElementById("set-upi").value.trim() || DEFAULT_SETTINGS.upi;
         state.settings.heroTitle = document.getElementById("set-hero-title").value.trim() || DEFAULT_SETTINGS.heroTitle;
