@@ -899,15 +899,63 @@
 
     <!-- PAGE 10: MY ACCOUNT -->
     <div id="page-account" class="page-view">
-      <div class="container" style="padding-top:24px;padding-bottom:32px;max-width:640px">
+      <div class="container" style="padding-top:24px;padding-bottom:40px;max-width:640px">
         <h1 class="section-title" style="margin-bottom:18px">My Account</h1>
-        <div class="card-box" style="display:flex;flex-direction:column;gap:14px">
+
+        <!-- Logged Out View: Login / Create Account -->
+        <div id="acct-guest-view" class="card-box" style="margin-bottom:18px">
+          <div class="admin-tabs" style="margin-bottom:16px">
+            <button type="button" id="acct-tab-login" class="admin-tab-btn active" style="flex:1;text-align:center">Login</button>
+            <button type="button" id="acct-tab-signup" class="admin-tab-btn" style="flex:1;text-align:center">Create Account</button>
+          </div>
+
+          <!-- Login Form -->
+          <form id="acct-login-form" style="display:flex;flex-direction:column;gap:12px">
+            <p class="muted" style="font-size:13px">Login with your Email or Mobile number to access your saved Wishlist, Shopping Bag &amp; Order History.</p>
+            <input required id="login-identifier" class="input" type="text" placeholder="Email or Mobile Number" />
+            <input required id="login-password" class="input" type="password" placeholder="Password" />
+            <p id="login-err" style="display:none;font-size:12px;color:#b91c1c"></p>
+            <button id="login-submit-btn" class="btn btn-primary btn-block" type="submit">Login</button>
+          </form>
+
+          <!-- Signup Form -->
+          <form id="acct-signup-form" style="display:none;flex-direction:column;gap:12px">
+            <p class="muted" style="font-size:13px">Create your OVIYAM account to sync your Wishlist, Bag &amp; Orders across all devices.</p>
+            <input required id="signup-name" class="input" type="text" placeholder="Full Name" />
+            <input required id="signup-identifier" class="input" type="text" placeholder="Email or 10-digit Mobile Number" />
+            <input required id="signup-password" class="input" type="password" minlength="4" placeholder="Create Password (min 4 chars)" />
+            <p id="signup-err" style="display:none;font-size:12px;color:#b91c1c"></p>
+            <button id="signup-submit-btn" class="btn btn-primary btn-block" type="submit">Create Account</button>
+          </form>
+        </div>
+
+        <!-- Logged In View: Profile + Order History -->
+        <div id="acct-user-view" style="display:none;flex-direction:column;gap:18px;margin-bottom:18px">
+          <div class="card-box" style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+            <div style="min-width:0">
+              <p class="section-kicker" style="margin-bottom:2px">Signed In</p>
+              <p id="acct-user-name" class="serif" style="font-size:24px;line-height:1.15;color:var(--text)"></p>
+              <p id="acct-user-id" class="muted" style="font-size:13px;word-break:break-all"></p>
+            </div>
+            <button id="acct-logout-btn" class="btn btn-outline btn-sm" type="button">Logout</button>
+          </div>
+
+          <div class="card-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+              <p class="section-kicker">Order History</p>
+              <span id="acct-order-count" class="muted" style="font-size:12px">0 orders</span>
+            </div>
+            <div id="acct-orders-list" style="display:flex;flex-direction:column;gap:12px"></div>
+          </div>
+        </div>
+
+        <!-- Quick Access (no big Admin button here; discreet lock icon remains in footer) -->
+        <div class="card-box" style="display:flex;flex-direction:column;gap:12px">
           <p class="section-kicker">Quick Access</p>
           <button class="btn btn-outline btn-block" style="justify-content:space-between" data-nav="wishlist"><span>My Wishlist</span><span>→</span></button>
           <button class="btn btn-outline btn-block" style="justify-content:space-between" data-nav="bag"><span>Shopping Bag</span><span>→</span></button>
           <button class="btn btn-outline btn-block" style="justify-content:space-between" data-policy="refund"><span>Returns &amp; Exchanges (3 Days)</span><span>→</span></button>
           <button class="btn btn-outline btn-block" style="justify-content:space-between" data-policy="contact"><span>Help &amp; Concierge</span><span>→</span></button>
-          <button class="btn btn-primary btn-block" style="margin-top:6px" id="acct-admin-btn">Staff / Admin Access</button>
         </div>
       </div>
     </div>
@@ -1299,7 +1347,10 @@
           localStorage.setItem("oviyam_v2_wishlist", JSON.stringify(state.wishlist));
           localStorage.setItem("oviyam_v2_bag", JSON.stringify(state.bag));
           localStorage.setItem("oviyam_v2_settings", JSON.stringify(state.settings));
+          localStorage.setItem("oviyam_v2_customer", JSON.stringify(state.customer));
+          localStorage.setItem("oviyam_v2_orders", JSON.stringify(state.orders));
         } catch (e) {}
+        if (typeof syncCustomerToCloud === "function") syncCustomerToCloud();
       }
 
       var state = {
@@ -1319,6 +1370,8 @@
         })(),
         wishlist: load("oviyam_v2_wishlist", []),
         bag: load("oviyam_v2_bag", []),
+        customer: load("oviyam_v2_customer", null),
+        orders: load("oviyam_v2_orders", []),
         settings: load("oviyam_v2_settings", {
           rzpKey: DEFAULT_RZP,
           codAdvance: 100,
@@ -1377,6 +1430,7 @@
         if (page === "bag") renderBag();
         if (page === "checkout") updateCheckout();
         if (page === "filter") renderFilterPage();
+        if (page === "account" && typeof renderAccount === "function") renderAccount();
       }
 
       function cardHTML(p) {
@@ -1717,6 +1771,18 @@
             var waUrl = "https://wa.me/" + (state.settings.whatsapp || "917306314164").replace(/\D/g, "") + "?text=" + encodeURIComponent(msg);
             document.getElementById("success-order-id").textContent = "Order ID: " + orderId;
             document.getElementById("success-wa-link").href = waUrl;
+            var newOrder = {
+              id: orderId,
+              date: new Date().toISOString(),
+              items: state.bag.map(function (i) { return { id: i.id, name: i.name, size: i.size, qty: i.qty, price: i.price, img: i.img }; }),
+              total: sub,
+              paid: payNow,
+              balance: bal,
+              mode: isCod ? "Partial COD" : "Full Online",
+              paymentId: resp.razorpay_payment_id || "",
+              status: "Confirmed"
+            };
+            state.orders = [newOrder].concat(state.orders || []);
             state.bag = []; save(); updateBadges();
             navigate("success");
           }
@@ -1849,7 +1915,7 @@
 
       function openAdminAuth() { document.getElementById("admin-auth-modal").classList.add("open"); document.getElementById("admin-pw-err").style.display = "none"; document.getElementById("admin-pw-input").value = ""; }
       document.getElementById("footer-lock-btn").addEventListener("click", openAdminAuth);
-      document.getElementById("acct-admin-btn").addEventListener("click", openAdminAuth);
+      var _aab = document.getElementById("acct-admin-btn"); if (_aab) _aab.addEventListener("click", openAdminAuth);
       document.getElementById("admin-auth-cancel").addEventListener("click", function () { document.getElementById("admin-auth-modal").classList.remove("open"); });
       document.getElementById("admin-auth-submit").addEventListener("click", function () {
         if (document.getElementById("admin-pw-input").value.trim() === ADMIN_PW) {
@@ -2000,11 +2066,206 @@
         reader.readAsText(file);
       });
 
+      // === CUSTOMER ACCOUNT (Email/Mobile Login + Cloud Sync) ===
+      function normalizeCustomerKey(raw) {
+        var s = String(raw || "").trim().toLowerCase();
+        if (s.indexOf("@") !== -1) return "email_" + s.replace(/[^a-z0-9._-]/g, "_");
+        var digits = s.replace(/\D/g, "");
+        if (digits.length >= 10) return "mob_" + digits.slice(-10);
+        return "";
+      }
+
+      function syncCustomerToCloud() {
+        if (!db || !state.customer || !state.customer.key) return;
+        try {
+          db.collection("oviyam_customers").doc(state.customer.key).set({
+            key: state.customer.key,
+            name: state.customer.name || "",
+            identifier: state.customer.identifier || "",
+            password: state.customer.password || "",
+            wishlist: state.wishlist || [],
+            bag: state.bag || [],
+            orders: state.orders || [],
+            updatedAt: new Date().toISOString()
+          }, { merge: true }).catch(function (e) { console.warn("Customer cloud sync failed:", e); });
+        } catch (e) {}
+      }
+
+      function mergeCustomerData(data) {
+        if (!data) return;
+        // Merge wishlist (union)
+        var wl = (state.wishlist || []).slice();
+        (Array.isArray(data.wishlist) ? data.wishlist : []).forEach(function (id) {
+          if (wl.indexOf(id) === -1) wl.push(id);
+        });
+        state.wishlist = wl;
+
+        // Merge bag (combine items with same id+size)
+        var bagMap = {};
+        (Array.isArray(data.bag) ? data.bag : []).forEach(function (item) {
+          if (item && item.id) bagMap[item.id + "__" + (item.size || "")] = Object.assign({}, item);
+        });
+        (state.bag || []).forEach(function (item) {
+          if (!item || !item.id) return;
+          var k = item.id + "__" + (item.size || "");
+          if (!bagMap[k]) bagMap[k] = Object.assign({}, item);
+        });
+        state.bag = Object.keys(bagMap).map(function (k) { return bagMap[k]; });
+
+        // Merge orders by order id
+        var ordMap = {};
+        (Array.isArray(data.orders) ? data.orders : []).forEach(function (o) {
+          if (o && o.id) ordMap[o.id] = o;
+        });
+        (state.orders || []).forEach(function (o) {
+          if (o && o.id && !ordMap[o.id]) ordMap[o.id] = o;
+        });
+        state.orders = Object.keys(ordMap).map(function (k) { return ordMap[k]; }).sort(function (a, b) {
+          return String(b.date || "").localeCompare(String(a.date || ""));
+        });
+      }
+
+      function renderAccount() {
+        var guest = document.getElementById("acct-guest-view");
+        var user = document.getElementById("acct-user-view");
+        if (!guest || !user) return;
+        if (!state.customer) {
+          guest.style.display = "block";
+          user.style.display = "none";
+          return;
+        }
+        guest.style.display = "none";
+        user.style.display = "flex";
+        document.getElementById("acct-user-name").textContent = state.customer.name || "Customer";
+        document.getElementById("acct-user-id").textContent = state.customer.identifier || "";
+
+        var list = document.getElementById("acct-orders-list");
+        var orders = state.orders || [];
+        document.getElementById("acct-order-count").textContent = orders.length + (orders.length === 1 ? " order" : " orders");
+        if (!orders.length) {
+          list.innerHTML = '<p class="muted" style="font-size:13px;padding:12px 0;text-align:center">No orders yet. Once you place an order, it will appear here.</p>';
+          return;
+        }
+        list.innerHTML = orders.map(function (o) {
+          var dStr = o.date ? new Date(o.date).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "";
+          var itemsHtml = (o.items || []).map(function (it) {
+            return '<div style="display:flex;justify-content:space-between;font-size:13px;gap:8px">' +
+              '<span>' + it.name + (it.size ? ' (' + it.size + ')' : '') + ' × ' + (it.qty || 1) + '</span>' +
+              '<span>' + inr((it.price || 0) * (it.qty || 1)) + '</span></div>';
+          }).join("");
+          return '<div style="border:1px solid var(--border);border-radius:10px;padding:12px;background:var(--ivory)">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">' +
+            '<strong style="font-size:13px;color:var(--burgundy)">' + o.id + '</strong>' +
+            '<span style="font-size:11px;color:var(--text-muted)">' + dStr + '</span></div>' +
+            '<div style="display:flex;flex-direction:column;gap:4px;margin-bottom:8px">' + itemsHtml + '</div>' +
+            '<div style="border-top:1px solid var(--border);padding-top:6px;display:flex;justify-content:space-between;font-size:13px">' +
+            '<span class="muted">' + (o.mode || "Online") + ' · ' + (o.status || "Confirmed") + '</span>' +
+            '<strong>Total: ' + inr(o.total || 0) + '</strong></div></div>';
+        }).join("");
+      }
+
+      var tabLogin = document.getElementById("acct-tab-login");
+      var tabSignup = document.getElementById("acct-tab-signup");
+      var formLogin = document.getElementById("acct-login-form");
+      var formSignup = document.getElementById("acct-signup-form");
+
+      tabLogin.addEventListener("click", function () {
+        tabLogin.classList.add("active"); tabSignup.classList.remove("active");
+        formLogin.style.display = "flex"; formSignup.style.display = "none";
+      });
+      tabSignup.addEventListener("click", function () {
+        tabSignup.classList.add("active"); tabLogin.classList.remove("active");
+        formSignup.style.display = "flex"; formLogin.style.display = "none";
+      });
+
+      formSignup.addEventListener("submit", function (e) {
+        e.preventDefault();
+        var name = document.getElementById("signup-name").value.trim();
+        var rawId = document.getElementById("signup-identifier").value.trim();
+        var pw = document.getElementById("signup-password").value;
+        var err = document.getElementById("signup-err");
+        err.style.display = "none";
+
+        var key = normalizeCustomerKey(rawId);
+        if (!key) { err.textContent = "Please enter a valid email or 10-digit mobile number."; err.style.display = "block"; return; }
+        if (!db) { err.textContent = "Cloud service unavailable. Please try again."; err.style.display = "block"; return; }
+
+        var btn = document.getElementById("signup-submit-btn");
+        btn.textContent = "Creating..."; btn.disabled = true;
+        db.collection("oviyam_customers").doc(key).get().then(function (doc) {
+          if (doc.exists) {
+            err.textContent = "Account already exists. Please Login instead.";
+            err.style.display = "block";
+            return;
+          }
+          state.customer = { key: key, name: name, identifier: rawId, password: pw };
+          save();
+          renderAccount();
+          updateBadges();
+          formSignup.reset();
+          toast("Account created!");
+        }).catch(function () {
+          err.textContent = "Could not create account. Check connection.";
+          err.style.display = "block";
+        }).finally(function () {
+          btn.textContent = "Create Account"; btn.disabled = false;
+        });
+      });
+
+      formLogin.addEventListener("submit", function (e) {
+        e.preventDefault();
+        var rawId = document.getElementById("login-identifier").value.trim();
+        var pw = document.getElementById("login-password").value;
+        var err = document.getElementById("login-err");
+        err.style.display = "none";
+
+        var key = normalizeCustomerKey(rawId);
+        if (!key) { err.textContent = "Please enter a valid email or 10-digit mobile number."; err.style.display = "block"; return; }
+        if (!db) { err.textContent = "Cloud service unavailable. Please try again."; err.style.display = "block"; return; }
+
+        var btn = document.getElementById("login-submit-btn");
+        btn.textContent = "Logging in..."; btn.disabled = true;
+        db.collection("oviyam_customers").doc(key).get().then(function (doc) {
+          if (!doc.exists) {
+            err.textContent = "No account found. Please create an account first.";
+            err.style.display = "block";
+            return;
+          }
+          var data = doc.data();
+          if (data.password !== pw) {
+            err.textContent = "Incorrect password.";
+            err.style.display = "block";
+            return;
+          }
+          state.customer = { key: key, name: data.name || "Customer", identifier: data.identifier || rawId, password: pw };
+          mergeCustomerData(data);
+          save();
+          renderAccount();
+          updateBadges();
+          renderHome();
+          formLogin.reset();
+          toast("Welcome back, " + (state.customer.name || "there") + "!");
+        }).catch(function () {
+          err.textContent = "Login failed. Check connection.";
+          err.style.display = "block";
+        }).finally(function () {
+          btn.textContent = "Login"; btn.disabled = false;
+        });
+      });
+
+      document.getElementById("acct-logout-btn").addEventListener("click", function () {
+        state.customer = null;
+        try { localStorage.setItem("oviyam_v2_customer", "null"); } catch (e) {}
+        renderAccount();
+        toast("Logged out.");
+      });
+
       // Init
       listenToCloud();
       applyStoreSettings();
       renderHome();
       runSearch("");
+      renderAccount();
       updateBadges();
       window.scrollTo(0, 0);
     })();
