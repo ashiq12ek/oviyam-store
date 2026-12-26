@@ -2,1214 +2,1495 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>OVIYAM — Ladies Fashion by A.S Studio</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <script>
+    if ("scrollRestoration" in history) { history.scrollRestoration = "manual"; }
+    if (window.location.hash && window.location.hash !== "#admin") {
+      history.replaceState(null, "", window.location.pathname + window.location.search);
+    }
+    window.scrollTo(0, 0);
+  </script>
+  <title>OVIYAM — The Art of Fashion | By A.S STUDIO</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            blush: '#FDF3EE',
-            blushSoft: '#F8E7DE',
-            rosewood: '#A84E4E',
-            rosewoodDark: '#873A3A',
-            ink: '#3D2626',
-            muted: '#7A5B5B',
-            line: '#E8CFC4'
-          },
-          fontFamily: {
-            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
-            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif']
-          }
-        }
-      }
-    };
-  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://checkout.razorpay.com/v1/checkout.js" defer></script>
   <style>
-    html { scroll-behavior: smooth; }
-    @keyframes marqueeSlow {
-      0% { transform: translateX(0); }
-      100% { transform: translateX(-50%); }
+    :root {
+      --burgundy: #963D43;
+      --burgundy-deep: #783139;
+      --dusty-rose: #B86B70;
+      --ivory: #FFF4ED;
+      --cream: #F8EAE1;
+      --beige: #EBD7CB;
+      --text: #321D1B;
+      --text-muted: #806A65;
+      --white: #FFFFFF;
+      --border: #E8D5CC;
+      --serif: "Cormorant Garamond", Georgia, serif;
+      --sans: "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      --radius: 10px;
+      --nav-h: 64px;
+      --header-h: 60px;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
     }
-    .marquee-track {
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      background: var(--ivory);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 15px;
+      line-height: 1.5;
+      scroll-behavior: auto;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+    body { padding-bottom: calc(var(--nav-h) + var(--safe-bottom)); }
+    @media (min-width: 1024px) { body { padding-bottom: 0; } }
+
+    a { color: inherit; text-decoration: none; }
+    button, input, select, textarea { font-family: inherit; color: inherit; }
+    button { background: none; border: none; cursor: pointer; touch-action: manipulation; }
+    img { display: block; max-width: 100%; }
+
+    .container { width: 100%; max-width: 1280px; margin: 0 auto; padding: 0 16px; }
+    @media (min-width: 640px) { .container { padding: 0 24px; } }
+    @media (min-width: 1024px) { .container { padding: 0 32px; } }
+
+    .serif { font-family: var(--serif); }
+    .muted { color: var(--text-muted); }
+    .hide-scroll { -ms-overflow-style: none; scrollbar-width: none; }
+    .hide-scroll::-webkit-scrollbar { display: none; }
+
+    /* Announcement Bar */
+    .announce {
+      background: var(--burgundy-deep);
+      color: var(--ivory);
+      text-align: center;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      padding: 8px 16px;
+    }
+
+    /* Sticky Header */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      height: var(--header-h);
+      background: rgba(255, 244, 237, 0.96);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    .header-inner {
+      height: 100%;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 8px;
+    }
+    .header-left { display: flex; align-items: center; gap: 4px; }
+    .header-center { text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    .brand-wordmark {
+      font-family: var(--serif);
+      font-size: 24px;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      color: var(--burgundy);
+      line-height: 1;
+    }
+    .brand-sub {
+      font-size: 8.5px;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+    .header-right { display: flex; align-items: center; justify-content: flex-end; gap: 2px; }
+    .icon-btn {
+      width: 44px;
+      height: 44px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 999px;
+      position: relative;
+      color: var(--text);
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .icon-btn:hover { background: var(--cream); color: var(--burgundy); }
+    .badge {
+      position: absolute;
+      top: 6px;
+      right: 5px;
+      min-width: 16px;
+      height: 16px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: var(--burgundy);
+      color: var(--white);
+      font-size: 10px;
+      font-weight: 600;
       display: flex;
-      width: max-content;
-      animation: marqueeSlow 26s linear infinite;
+      align-items: center;
+      justify-content: center;
     }
-    .marquee-track:hover { animation-play-state: paused; }
-    .story-snap { scroll-snap-type: x mandatory; }
-    .story-card { scroll-snap-align: start; }
-    body { background: #FDF3EE; color: #3D2626; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
-    .touch-fast { touch-action: manipulation; }
-    @keyframes shake {
-      0%, 100% { transform: translateX(0); }
-      20%, 60% { transform: translateX(-6px); }
-      40%, 80% { transform: translateX(6px); }
+
+    /* Desktop Nav */
+    .desktop-nav { display: none; gap: 24px; align-items: center; font-size: 12px; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; }
+    .desktop-nav button { color: var(--text); padding: 8px 0; border-bottom: 1.5px solid transparent; transition: color 0.15s, border-color 0.15s; }
+    .desktop-nav button:hover, .desktop-nav button.active { color: var(--burgundy); border-color: var(--burgundy); }
+    @media (min-width: 1024px) {
+      .desktop-nav { display: flex; }
+      .mobile-only { display: none !important; }
     }
-    .shake { animation: shake 0.35s ease; }
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Buttons & Inputs (48-52px height) */
+    .btn {
+      height: 48px;
+      padding: 0 24px;
+      border-radius: var(--radius);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+    .btn-primary { background: var(--burgundy); color: var(--white); }
+    .btn-primary:hover { background: var(--burgundy-deep); }
+    .btn-outline { background: transparent; color: var(--burgundy); border: 1px solid var(--burgundy); }
+    .btn-outline:hover { background: var(--cream); }
+    .btn-block { width: 100%; }
+    .btn-sm { height: 44px; padding: 0 16px; font-size: 11px; }
+
+    .input, .select, .textarea {
+      width: 100%;
+      height: 48px;
+      padding: 0 14px;
+      border-radius: var(--radius);
+      background: var(--white);
+      border: 1px solid var(--border);
+      font-size: 14px;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .textarea { height: auto; padding: 12px 14px; resize: vertical; }
+    .input:focus, .select:focus, .textarea:focus { border-color: var(--burgundy); }
+
+    /* Views */
+    .page-view { display: none; }
+    .page-view.active { display: block; }
+
+    /* Section Spacing */
+    .section { padding: 28px 0; }
+    @media (min-width: 768px) { .section { padding: 48px 0; } }
+    .section-head { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 18px; gap: 12px; }
+    .section-kicker { font-size: 10px; font-weight: 600; letter-spacing: 0.22em; text-transform: uppercase; color: var(--burgundy); margin-bottom: 4px; }
+    .section-title { font-family: var(--serif); font-size: 28px; font-weight: 500; line-height: 1.15; color: var(--text); }
+    @media (min-width: 768px) { .section-title { font-size: 36px; } }
+    .link-more { font-size: 11px; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: var(--burgundy); white-space: nowrap; padding: 8px 0; }
+
+    /* Hero */
+    .hero { position: relative; width: 100%; min-height: 500px; max-height: 680px; height: 74vh; overflow: hidden; background: var(--cream); }
+    .hero img { width: 100%; height: 100%; object-fit: cover; object-position: center top; }
+    .hero-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(50, 29, 27, 0.72) 0%, rgba(50, 29, 27, 0.18) 55%, rgba(50, 29, 27, 0.04) 100%);
+      display: flex;
+      align-items: flex-end;
+      padding: 32px 0;
+    }
+    .hero-content { color: var(--white); max-width: 560px; }
+    .hero-eyebrow { font-size: 11px; font-weight: 500; letter-spacing: 0.26em; text-transform: uppercase; opacity: 0.92; margin-bottom: 10px; }
+    .hero-title { font-family: var(--serif); font-size: 42px; font-weight: 500; line-height: 1.05; margin-bottom: 10px; }
+    @media (min-width: 768px) { .hero-title { font-size: 62px; } }
+    .hero-sub { font-size: 15px; opacity: 0.92; margin-bottom: 22px; }
+
+    /* Category Row */
+    .cat-row { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 4px; }
+    .cat-card { flex: 0 0 112px; text-align: center; }
+    @media (min-width: 768px) { .cat-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; } .cat-card { flex: initial; } }
+    .cat-img { aspect-ratio: 4/5; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--border); background: var(--cream); margin-bottom: 8px; }
+    .cat-img img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.3s ease; }
+    .cat-card:hover .cat-img img { transform: scale(1.04); }
+    .cat-name { font-size: 13px; font-weight: 500; color: var(--text); }
+
+    /* Product Grid (2 col mobile, 4 col desktop) */
+    .prod-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    @media (min-width: 768px) { .prod-grid { grid-template-columns: repeat(3, 1fr); gap: 20px; } }
+    @media (min-width: 1024px) { .prod-grid { grid-template-columns: repeat(4, 1fr); gap: 24px; } }
+
+    .prod-card { display: flex; flex-direction: column; }
+    .prod-media { position: relative; aspect-ratio: 4/5; border-radius: var(--radius); overflow: hidden; background: var(--cream); border: 1px solid var(--border); margin-bottom: 10px; }
+    .prod-media img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.35s ease; }
+    .prod-card:hover .prod-media img { transform: scale(1.03); }
+    .disc-badge {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      background: var(--burgundy);
+      color: var(--white);
+      font-size: 10px;
+      font-weight: 600;
+      padding: 3px 7px;
+      border-radius: 6px;
+      letter-spacing: 0.04em;
+    }
+    .wish-btn {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.92);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .wish-btn.active { color: var(--burgundy); border-color: var(--burgundy); }
+    .prod-cat { font-size: 10px; text-transform: uppercase; letter-spacing: 0.14em; color: var(--text-muted); margin-bottom: 2px; }
+    .prod-name { font-family: var(--serif); font-size: 17px; font-weight: 500; line-height: 1.25; color: var(--text); margin-bottom: 4px; }
+    .prod-price-row { display: flex; align-items: baseline; gap: 6px; font-size: 14px; font-weight: 600; color: var(--text); }
+    .prod-mrp { font-size: 12px; font-weight: 400; color: var(--text-muted); text-decoration: line-through; }
+
+    /* Promo Banner */
+    .promo-banner {
+      background: var(--cream);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 1fr;
+    }
+    @media (min-width: 768px) { .promo-banner { grid-template-columns: 1fr 1fr; align-items: center; } }
+    .promo-img { aspect-ratio: 16/10; width: 100%; height: 100%; object-fit: cover; }
+    .promo-body { padding: 28px 24px; }
+    @media (min-width: 768px) { .promo-body { padding: 48px; } }
+
+    /* Testimonials */
+    .testi-row { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 4px; }
+    @media (min-width: 768px) { .testi-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; } }
+    .testi-card { flex: 0 0 82%; background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; }
+    @media (min-width: 768px) { .testi-card { flex: initial; } }
+
+    /* Instagram Gallery */
+    .insta-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    @media (min-width: 768px) { .insta-grid { grid-template-columns: repeat(4, 1fr); gap: 14px; } }
+    .insta-grid img { aspect-ratio: 1/1; width: 100%; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); }
+
+    /* Footer */
+    .site-footer { background: var(--cream); border-top: 1px solid var(--border); padding: 40px 0 24px; margin-top: 24px; }
+    .footer-grid { display: grid; grid-template-columns: 1fr; gap: 28px; margin-bottom: 28px; }
+    @media (min-width: 768px) { .footer-grid { grid-template-columns: 1.4fr 1fr 1fr; } }
+    .footer-heading { font-size: 11px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--text); margin-bottom: 12px; }
+    .footer-list { list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 13px; color: var(--text-muted); }
+    .footer-list button:hover, .footer-list a:hover { color: var(--burgundy); }
+    .footer-bottom { border-top: 1px solid var(--border); padding-top: 18px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; font-size: 12px; color: var(--text-muted); }
+
+    /* Fixed Mobile Bottom Nav (5 icons) */
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 45;
+      height: calc(var(--nav-h) + var(--safe-bottom));
+      padding-bottom: var(--safe-bottom);
+      background: rgba(255, 255, 255, 0.98);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+    }
+    @media (min-width: 1024px) { .bottom-nav { display: none; } }
+    .bnav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 10px;
+      font-weight: 500;
+      color: var(--text-muted);
+      position: relative;
+      min-height: 44px;
+    }
+    .bnav-item.active { color: var(--burgundy); }
+    .bnav-badge {
+      position: absolute;
+      top: 6px;
+      left: calc(50% + 6px);
+      min-width: 15px;
+      height: 15px;
+      padding: 0 3px;
+      border-radius: 999px;
+      background: var(--burgundy);
+      color: var(--white);
+      font-size: 9px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* PDP Layout */
+    .pdp-layout { display: grid; grid-template-columns: 1fr; gap: 24px; }
+    @media (min-width: 768px) { .pdp-layout { grid-template-columns: 1.05fr 0.95fr; gap: 40px; align-items: start; } }
+    .pdp-main-img { aspect-ratio: 4/5; width: 100%; object-fit: cover; border-radius: var(--radius); border: 1px solid var(--border); background: var(--cream); }
+    .pdp-thumbs { display: flex; gap: 10px; margin-top: 10px; overflow-x: auto; }
+    .pdp-thumb { flex: 0 0 68px; aspect-ratio: 4/5; border-radius: 8px; overflow: hidden; border: 2px solid transparent; }
+    .pdp-thumb.active { border-color: var(--burgundy); }
+    .swatch-row, .size-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .swatch { width: 32px; height: 32px; border-radius: 999px; border: 2px solid var(--border); padding: 2px; }
+    .swatch.active { border-color: var(--burgundy); }
+    .swatch span { display: block; width: 100%; height: 100%; border-radius: 999px; }
+    .size-btn {
+      min-width: 48px;
+      height: 44px;
+      padding: 0 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--white);
+      font-size: 13px;
+      font-weight: 500;
+    }
+    .size-btn.active { background: var(--burgundy); color: var(--white); border-color: var(--burgundy); }
+
+    /* Accordion */
+    .accordion-item { border-top: 1px solid var(--border); }
+    .accordion-btn { width: 100%; padding: 14px 0; display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
+    .accordion-content { display: none; padding-bottom: 14px; font-size: 14px; color: var(--text-muted); line-height: 1.6; }
+    .accordion-item.open .accordion-content { display: block; }
+
+    /* Filter Chips & Cards */
+    .chip-row { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+    .chip {
+      white-space: nowrap;
+      height: 40px;
+      padding: 0 16px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--white);
+      font-size: 12px;
+      font-weight: 500;
+    }
+    .chip.active { background: var(--burgundy); color: var(--white); border-color: var(--burgundy); }
+
+    .card-box { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; }
+    .summary-row { display: flex; justify-content: space-between; font-size: 14px; padding: 6px 0; }
+    .summary-total { border-top: 1px solid var(--border); margin-top: 6px; padding-top: 12px; font-size: 16px; font-weight: 700; }
+
+    /* Drawer / Modal */
+    .overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: rgba(50, 29, 27, 0.55);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .overlay.open { display: flex; }
+    .modal-card {
+      background: var(--ivory);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      width: 100%;
+      max-width: 560px;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 24px;
+    }
+    .drawer-overlay { align-items: stretch; justify-content: flex-start; padding: 0; }
+    .drawer-card {
+      background: var(--ivory);
+      width: 300px;
+      max-width: 85vw;
+      height: 100%;
+      padding: 24px 20px;
+      overflow-y: auto;
+      border-right: 1px solid var(--border);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(var(--nav-h) + var(--safe-bottom) + 16px);
+      transform: translateX(-50%);
+      background: var(--text);
+      color: var(--white);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      z-index: 120;
+      display: none;
+    }
+    .toast.show { display: block; }
+    @media (min-width: 1024px) { .toast { bottom: 24px; } }
   </style>
 </head>
-<body class="min-h-screen flex flex-col">
+<body>
 
   <!-- Announcement Bar -->
-  <div class="bg-rosewood text-blush text-[11px] tracking-[0.2em] uppercase text-center py-2 px-4">
-    Complimentary Pan-India Shipping on Orders Above ₹2,999
-  </div>
+  <div class="announce">Complimentary Shipping on Orders Above ₹2,999 · COD (₹100 Advance)</div>
 
   <!-- Header -->
-  <header class="sticky top-0 z-40 bg-blush/90 backdrop-blur-md border-b border-line">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
-      <a href="#top" class="flex items-center gap-3 shrink-0" aria-label="OVIYAM Home">
-        <div id="brand-logo-container" class="w-11 h-11 flex items-center justify-center">
-          <svg viewBox="0 0 120 120" class="w-11 h-11 text-rosewood" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M58 14c-6 0-9 5-8 11 1 5 4 9 9 10 5-1 8-5 7-11-1-6-4-10-8-10Z"/>
-            <path d="M55 35c-8 4-13 13-14 24 0 7 4 11 9 14l-7 30c-12 3-21 10-25 14 26-2 58-2 84 0-6-6-15-12-27-15l-8-29c6-3 10-8 9-15-1-10-6-19-14-23"/>
-            <path d="M49 52c4 10 7 24 2 45"/>
-            <path d="M71 52c-3 10-5 24 0 46"/>
-            <path d="M43 73c11 4 23 4 34 0"/>
-          </svg>
-        </div>
-        <div class="leading-none">
-          <div class="font-serif text-2xl sm:text-3xl font-semibold tracking-[0.18em] text-rosewood">OVIYAM</div>
-          <div class="text-[9px] sm:text-[10px] tracking-[0.26em] text-muted uppercase mt-0.5">Ladies Fashion · By A.S Studio</div>
-        </div>
-      </a>
-
-      <nav class="hidden md:flex items-center gap-8 text-xs tracking-[0.18em] uppercase text-ink/80">
-        <a href="#collection" class="hover:text-rosewood transition">Collection</a>
-        <a href="#story" class="hover:text-rosewood transition">Atelier</a>
-        <a href="#contact" class="hover:text-rosewood transition">Contact</a>
-      </nav>
-
-      <div class="flex items-center gap-3">
-        <button id="search-toggle-btn" type="button" aria-label="Search" class="p-2 rounded-full hover:bg-blushSoft text-ink transition">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
-            <circle cx="11" cy="11" r="7"></circle>
-            <path d="m20 20-3.5-3.5"></path>
-          </svg>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="header-left">
+        <button id="menu-open-btn" class="icon-btn mobile-only" aria-label="Menu">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
         </button>
-        <button id="cart-open-btn" type="button" aria-label="Shopping Bag" class="relative p-2 rounded-full hover:bg-blushSoft text-ink transition">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
-            <path d="M6 8h12l1 12H5L6 8Z"></path>
-            <path d="M9 8V6a3 3 0 0 1 6 0v2"></path>
-          </svg>
-          <span id="cart-count" class="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rosewood text-blush text-[10px] font-semibold flex items-center justify-center">0</span>
-        </button>
+        <nav class="desktop-nav" aria-label="Primary">
+          <button data-nav="home" class="active">Home</button>
+          <button data-nav="shop">Shop</button>
+          <button data-nav="about">About</button>
+        </nav>
       </div>
-    </div>
 
-    <div id="search-bar" class="hidden border-t border-line bg-blush/95 px-4 py-3">
-      <div class="max-w-2xl mx-auto flex items-center gap-2">
-        <input id="search-input" type="text" placeholder="Search couture gowns, linen, silk..." class="w-full px-4 py-2.5 rounded-full bg-white border border-line text-sm outline-none focus:border-rosewood" />
-        <button id="search-close-btn" type="button" class="text-xs uppercase tracking-wider text-muted hover:text-rosewood px-3 py-2">Close</button>
+      <button class="header-center" data-nav="home" aria-label="OVIYAM Home">
+        <span class="brand-wordmark">OVIYAM</span>
+        <span class="brand-sub">BY A.S STUDIO</span>
+      </button>
+
+      <div class="header-right">
+        <button class="icon-btn" data-nav="search" aria-label="Search">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        </button>
+        <button class="icon-btn" data-nav="wishlist" aria-label="Wishlist">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+          <span id="hdr-wish-badge" class="badge" style="display:none">0</span>
+        </button>
+        <button class="icon-btn" data-nav="bag" aria-label="Shopping Bag">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 8h12l1 12H5L6 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
+          <span id="hdr-bag-badge" class="badge" style="display:none">0</span>
+        </button>
       </div>
     </div>
   </header>
 
-  <main id="top" class="flex-1">
-    <!-- Hero -->
-    <section class="relative overflow-hidden border-b border-line">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 lg:py-24 grid lg:grid-cols-12 gap-10 items-center">
-        <div class="lg:col-span-6 space-y-6">
-          <p class="text-[11px] uppercase tracking-[0.26em] text-rosewood font-medium">A Ladies Fashion Brand by A.S Studio</p>
-          <h1 id="hero-title" class="font-serif text-4xl sm:text-5xl lg:text-6xl font-medium leading-[1.08] text-ink">
-            Timeless Silhouettes, Crafted in Calm Elegance
-          </h1>
-          <p id="hero-subtitle" class="text-sm sm:text-base text-muted leading-relaxed max-w-lg">
-            Discover small-batch couture gowns, breathable handloom linen, and fluid silk ensembles designed to move effortlessly with you.
+  <main id="app-main">
+
+    <!-- PAGE 01: HOMEPAGE -->
+    <div id="page-home" class="page-view active">
+      <!-- Hero -->
+      <section class="hero">
+        <img src="https://images.unsplash.com/photo-1583391733956-3750e0ff4e8b?auto=format&fit=crop&w=1400&q=85" alt="OVIYAM The Art of Fashion" />
+        <div class="hero-overlay">
+          <div class="container">
+            <div class="hero-content">
+              <p class="hero-eyebrow">BY A.S STUDIO</p>
+              <h1 class="hero-title">The Art of Fashion</h1>
+              <p class="hero-sub">Timeless Elegance. Modern You.</p>
+              <button class="btn btn-primary" data-nav="shop">Explore Collection</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Categories -->
+      <section class="section">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <p class="section-kicker">Curated Silhouettes</p>
+              <h2 class="section-title">Shop by Category</h2>
+            </div>
+          </div>
+          <div id="home-categories" class="cat-row hide-scroll"></div>
+        </div>
+      </section>
+
+      <!-- New Arrivals Banner -->
+      <section class="section" style="padding-top:0">
+        <div class="container">
+          <div class="promo-banner">
+            <img class="promo-img" src="https://images.unsplash.com/photo-1595777457583-95e059d581b8?auto=format&fit=crop&w=1000&q=82" alt="New Arrivals" />
+            <div class="promo-body">
+              <p class="section-kicker">Season Edit</p>
+              <h2 class="section-title" style="margin-bottom:10px">New Arrivals</h2>
+              <p class="muted" style="font-size:14px;margin-bottom:20px">Small-batch dresses, pure linen separates, and hand-finished festive drapes crafted in burgundy, ivory, and dusty rose.</p>
+              <button class="btn btn-outline" data-nav="shop">View New Drop</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Trending Collections -->
+      <section class="section">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <p class="section-kicker">Most Loved</p>
+              <h2 class="section-title">Trending Collections</h2>
+            </div>
+            <button class="link-more" data-nav="shop">View All →</button>
+          </div>
+          <div id="home-trending" class="prod-grid"></div>
+        </div>
+      </section>
+
+      <!-- Best Sellers -->
+      <section class="section" style="background:var(--cream);border-top:1px solid var(--border);border-bottom:1px solid var(--border)">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <p class="section-kicker">Signature Pieces</p>
+              <h2 class="section-title">Best Sellers</h2>
+            </div>
+            <button class="link-more" data-nav="shop">Shop All →</button>
+          </div>
+          <div id="home-bestsellers" class="prod-grid"></div>
+        </div>
+      </section>
+
+      <!-- Featured Products -->
+      <section class="section">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <p class="section-kicker">Editor's Pick</p>
+              <h2 class="section-title">Featured Pieces</h2>
+            </div>
+          </div>
+          <div id="home-featured" class="prod-grid"></div>
+        </div>
+      </section>
+
+      <!-- Brand Story -->
+      <section class="section" style="background:var(--cream);border-top:1px solid var(--border);border-bottom:1px solid var(--border)">
+        <div class="container" style="max-width:780px;text-align:center">
+          <p class="section-kicker">Our Heritage</p>
+          <h2 class="section-title" style="margin-bottom:14px">OVIYAM — By A.S STUDIO</h2>
+          <p class="muted" style="font-size:15px;line-height:1.7;margin-bottom:22px">
+            Born under the parent house of A.S STUDIO in Amarambalam, Kerala, OVIYAM celebrates quiet luxury in women's wear. Every silhouette is designed with natural drape, warm earthy hues, and enduring craftsmanship.
           </p>
-          <div class="flex flex-wrap gap-3 pt-2">
-            <a href="#collection" class="px-7 py-3.5 bg-rosewood hover:bg-rosewoodDark text-blush text-xs uppercase tracking-[0.2em] rounded-full transition shadow-sm">
-              Explore Collection
-            </a>
-            <a href="#story" class="px-7 py-3.5 border border-rosewood/40 hover:border-rosewood text-rosewood text-xs uppercase tracking-[0.2em] rounded-full transition">
-              Our Atelier
-            </a>
-          </div>
+          <button class="btn btn-outline" data-nav="about">Read Our Story</button>
         </div>
-        <div class="lg:col-span-6">
-          <div class="relative aspect-[4/5] max-w-md mx-auto rounded-3xl overflow-hidden border border-line bg-blushSoft shadow-xl">
-            <img id="hero-image" src="https://images.unsplash.com/photo-1595777457583-95e059d581b8?auto=format&fit=crop&w=1000&q=85" alt="OVIYAM Editorial" class="w-full h-full object-cover" />
-            <div class="absolute inset-0 bg-gradient-to-t from-ink/30 via-transparent to-transparent"></div>
-            <div class="absolute bottom-5 left-5 right-5 text-blush">
-              <p class="text-[10px] uppercase tracking-[0.25em] opacity-90">Featured Piece</p>
-              <p class="font-serif text-2xl">The Rosewood Drape</p>
+      </section>
+
+      <!-- Testimonials -->
+      <section class="section">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <p class="section-kicker">Client Voices</p>
+              <h2 class="section-title">What Women Say</h2>
             </div>
           </div>
+          <div class="testi-row hide-scroll">
+            <div class="testi-card">
+              <p style="color:var(--burgundy);letter-spacing:2px;font-size:12px;margin-bottom:8px">★★★★★</p>
+              <p style="font-size:14px;color:var(--text);margin-bottom:12px">“The burgundy kurta set feels like a boutique designer piece. The fabric fall and stitching are genuinely luxurious.”</p>
+              <p style="font-size:12px;font-weight:600">Ananya R. <span class="muted" style="font-weight:400">· Kochi</span></p>
+            </div>
+            <div class="testi-card">
+              <p style="color:var(--burgundy);letter-spacing:2px;font-size:12px;margin-bottom:8px">★★★★★</p>
+              <p style="font-size:14px;color:var(--text);margin-bottom:12px">“Minimal, elegant, and comfortable for Kerala weather. Ordering with ₹100 COD advance was super smooth.”</p>
+              <p style="font-size:12px;font-weight:600">Meera K. <span class="muted" style="font-weight:400">· Kozhikode</span></p>
+            </div>
+            <div class="testi-card">
+              <p style="color:var(--burgundy);letter-spacing:2px;font-size:12px;margin-bottom:8px">★★★★★</p>
+              <p style="font-size:14px;color:var(--text);margin-bottom:12px">“Finally an Indian women's label with calm, refined tones. Packaging and WhatsApp updates were spotless.”</p>
+              <p style="font-size:12px;font-weight:600">Fathima S. <span class="muted" style="font-weight:400">· Malappuram</span></p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Instagram Gallery -->
+      <section class="section" style="padding-top:0">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <p class="section-kicker">@oviyam.asstudio</p>
+              <h2 class="section-title">From the Journal</h2>
+            </div>
+          </div>
+          <div class="insta-grid">
+            <img src="https://images.unsplash.com/photo-1583391733956-3750e0ff4e8b?auto=format&fit=crop&w=500&q=80" alt="Look 1" />
+            <img src="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=500&q=80" alt="Look 2" />
+            <img src="https://images.unsplash.com/photo-1566174053879-31528523f8ae?auto=format&fit=crop&w=500&q=80" alt="Look 3" />
+            <img src="https://images.unsplash.com/photo-1496747611176-843222e1e57c?auto=format&fit=crop&w=500&q=80" alt="Look 4" />
+          </div>
+        </div>
+      </section>
+
+      <!-- Newsletter -->
+      <section class="section" style="padding-top:0">
+        <div class="container">
+          <div class="card-box" style="text-align:center;padding:32px 20px;background:var(--cream)">
+            <p class="section-kicker">Private Access</p>
+            <h2 class="section-title" style="margin-bottom:8px">Join the Atelier List</h2>
+            <p class="muted" style="font-size:13px;margin-bottom:18px">Early access to new drops, restocks, and seasonal edits.</p>
+            <form id="newsletter-form" style="max-width:420px;margin:0 auto;display:flex;gap:8px">
+              <input class="input" type="email" required placeholder="Enter your email" />
+              <button class="btn btn-primary" type="submit" style="white-space:nowrap">Join</button>
+            </form>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- PAGE 02: SHOP / COLLECTION -->
+    <div id="page-shop" class="page-view">
+      <div style="background:var(--cream);border-bottom:1px solid var(--border);padding:28px 0">
+        <div class="container">
+          <p class="section-kicker">OVIYAM Collection</p>
+          <h1 id="shop-heading" class="section-title">All Pieces</h1>
+          <p id="shop-count" class="muted" style="font-size:13px;margin-top:4px">0 products</p>
         </div>
       </div>
-    </section>
-
-    <!-- Elegant Editorial Stories Strip -->
-    <section class="border-b border-line bg-blushSoft/45 py-8 overflow-hidden">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-5 flex items-center justify-between">
-        <div>
-          <p class="text-[10px] uppercase tracking-[0.28em] text-rosewood font-medium">Lookbook &amp; Stories</p>
-          <h2 class="font-serif text-2xl sm:text-3xl font-medium text-ink">Inside the Atelier</h2>
+      <div class="container" style="padding-top:16px;padding-bottom:32px">
+        <div id="shop-cat-chips" class="chip-row hide-scroll" style="margin-bottom:12px"></div>
+        <div style="display:flex;gap:10px;margin-bottom:18px">
+          <button class="btn btn-outline btn-sm" style="flex:1" data-nav="filter">Filter &amp; Sort</button>
+          <select id="shop-sort-quick" class="select" style="flex:1;height:44px;font-size:12px">
+            <option value="recommended">Recommended</option>
+            <option value="newest">Newest</option>
+            <option value="price_asc">Price: Low to High</option>
+            <option value="price_desc">Price: High to Low</option>
+            <option value="bestselling">Best Selling</option>
+          </select>
         </div>
-        <span class="text-[10px] uppercase tracking-[0.22em] text-muted hidden sm:inline">Swipe to explore →</span>
-      </div>
-
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex gap-4 overflow-x-auto no-scrollbar story-snap pb-2">
-          <a href="#collection" class="story-card shrink-0 w-40 sm:w-48 group">
-            <div class="aspect-[3/4] rounded-2xl overflow-hidden border border-line bg-white shadow-sm">
-              <img src="https://images.unsplash.com/photo-1595777457583-95e059d581b8?auto=format&fit=crop&w=600&q=80" alt="Couture Gowns" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
-            </div>
-            <p class="font-serif text-base mt-2 text-ink group-hover:text-rosewood transition">Couture Gowns</p>
-            <p class="text-[10px] uppercase tracking-[0.18em] text-muted">Evening Drapes</p>
-          </a>
-          <a href="#collection" class="story-card shrink-0 w-40 sm:w-48 group">
-            <div class="aspect-[3/4] rounded-2xl overflow-hidden border border-line bg-white shadow-sm">
-              <img src="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=600&q=80" alt="Pure Linen" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
-            </div>
-            <p class="font-serif text-base mt-2 text-ink group-hover:text-rosewood transition">Pure Linen Edit</p>
-            <p class="text-[10px] uppercase tracking-[0.18em] text-muted">Breathable Luxe</p>
-          </a>
-          <a href="#collection" class="story-card shrink-0 w-40 sm:w-48 group">
-            <div class="aspect-[3/4] rounded-2xl overflow-hidden border border-line bg-white shadow-sm">
-              <img src="https://images.unsplash.com/photo-1583391733956-3750e0ff4e8b?auto=format&fit=crop&w=600&q=80" alt="Silk Anarkalis" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
-            </div>
-            <p class="font-serif text-base mt-2 text-ink group-hover:text-rosewood transition">Silk Elegance</p>
-            <p class="text-[10px] uppercase tracking-[0.18em] text-muted">Festive Grace</p>
-          </a>
-          <a href="#collection" class="story-card shrink-0 w-40 sm:w-48 group">
-            <div class="aspect-[3/4] rounded-2xl overflow-hidden border border-line bg-white shadow-sm">
-              <img src="https://images.unsplash.com/photo-1496747611176-843222e1e57c?auto=format&fit=crop&w=600&q=80" alt="Everyday Essentials" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
-            </div>
-            <p class="font-serif text-base mt-2 text-ink group-hover:text-rosewood transition">Minimal Slips</p>
-            <p class="text-[10px] uppercase tracking-[0.18em] text-muted">Timeless Basics</p>
-          </a>
-          <a href="#collection" class="story-card shrink-0 w-40 sm:w-48 group">
-            <div class="aspect-[3/4] rounded-2xl overflow-hidden border border-line bg-white shadow-sm">
-              <img src="https://images.unsplash.com/photo-1566174053879-31528523f8ae?auto=format&fit=crop&w=600&q=80" alt="Signature Craft" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
-            </div>
-            <p class="font-serif text-base mt-2 text-ink group-hover:text-rosewood transition">Small-Batch Craft</p>
-            <p class="text-[10px] uppercase tracking-[0.18em] text-muted">By A.S Studio</p>
-          </a>
-        </div>
-      </div>
-
-      <!-- Subtle scrolling ticker -->
-      <div class="mt-7 border-t border-b border-line/70 py-2.5 bg-blush/80 overflow-hidden">
-        <div class="marquee-track text-[10px] uppercase tracking-[0.28em] text-rosewood/90 font-medium gap-10">
-          <span>OVIYAM by A.S Studio</span><span>✦</span>
-          <span>100% Authentic Ladies Wear</span><span>✦</span>
-          <span>Cash on Delivery (₹100 Advance)</span><span>✦</span>
-          <span>3-Day Return &amp; Exchange</span><span>✦</span>
-          <span>Complimentary Shipping Above ₹2,999</span><span>✦</span>
-          <span>OVIYAM by A.S Studio</span><span>✦</span>
-          <span>100% Authentic Ladies Wear</span><span>✦</span>
-          <span>Cash on Delivery (₹100 Advance)</span><span>✦</span>
-          <span>3-Day Return &amp; Exchange</span><span>✦</span>
-          <span>Complimentary Shipping Above ₹2,999</span><span>✦</span>
-        </div>
-      </div>
-    </section>
-
-    <!-- Collection -->
-    <section id="collection" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20">
-      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-10">
-        <div>
-          <p class="text-[11px] uppercase tracking-[0.26em] text-rosewood">Curated Edits</p>
-          <h2 class="font-serif text-3xl sm:text-4xl font-medium mt-1">The Collection</h2>
-        </div>
-        <div id="category-filters" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
-      </div>
-      <div id="product-grid" class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-7"></div>
-    </section>
-
-    <!-- Story -->
-    <section id="story" class="border-t border-b border-line bg-blushSoft/55">
-      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 text-center space-y-5">
-        <p class="text-[11px] uppercase tracking-[0.26em] text-rosewood">Philosophy</p>
-        <h2 class="font-serif text-3xl sm:text-4xl font-medium">Draped in Quiet Luxury</h2>
-        <p class="text-sm sm:text-base text-muted leading-relaxed max-w-2xl mx-auto">
-          OVIYAM is the exclusive ladies fashion brand under parent brand <strong>A.S Studio</strong>. Every piece is thoughtfully tailored in small runs with breathable natural fabrics, gentle rosewood-inspired tones, and unhurried craftsmanship. Order directly online and receive instant WhatsApp confirmation from our studio.
-        </p>
-      </div>
-    </section>
-  </main>
-
-  <!-- Footer -->
-  <footer id="contact" class="bg-blush border-t border-line">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 grid sm:grid-cols-3 gap-8 text-sm">
-      <div class="space-y-2">
-        <div class="font-serif text-2xl tracking-[0.18em] text-rosewood font-semibold">OVIYAM</div>
-        <p class="text-[11px] uppercase tracking-[0.22em] text-muted">A Ladies Brand by A.S Studio</p>
-        <p class="text-xs text-muted pt-2 leading-relaxed">
-          Kootampara, Pookkottumpadam Road,<br />
-          Amarambalam P.O, Kerala – 679332
-        </p>
-      </div>
-      <div class="space-y-2">
-        <p class="text-xs uppercase tracking-[0.2em] text-ink font-semibold">Policies &amp; Info</p>
-        <ul class="space-y-1.5 text-muted text-xs">
-          <li><button type="button" data-policy="about" class="policy-btn hover:text-rosewood transition">About Us</button></li>
-          <li><button type="button" data-policy="contact" class="policy-btn hover:text-rosewood transition">Contact Us</button></li>
-          <li><button type="button" data-policy="shipping" class="policy-btn hover:text-rosewood transition">Shipping &amp; Delivery Policy</button></li>
-          <li><button type="button" data-policy="refund" class="policy-btn hover:text-rosewood transition">Return, Exchange &amp; Refund Policy</button></li>
-          <li><button type="button" data-policy="privacy" class="policy-btn hover:text-rosewood transition">Privacy Policy</button></li>
-          <li><button type="button" data-policy="terms" class="policy-btn hover:text-rosewood transition">Terms &amp; Conditions</button></li>
-        </ul>
-      </div>
-      <div class="space-y-2">
-        <p class="text-xs uppercase tracking-[0.2em] text-ink font-semibold">Concierge</p>
-        <p id="footer-whatsapp" class="text-xs text-muted">Phone / WhatsApp: +91 7306314164</p>
-        <p class="text-xs text-muted">Email: <a href="mailto:ashiqillikkal25@gmail.com" class="hover:text-rosewood underline">ashiqillikkal25@gmail.com</a></p>
-        <p class="text-xs text-muted">Mon – Sat · 10:00 AM – 7:00 PM IST</p>
+        <div id="shop-grid" class="prod-grid"></div>
       </div>
     </div>
 
-    <div class="border-t border-line">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] text-muted">
-        <p id="copyright-trigger" class="select-none cursor-default touch-fast">© 2026 OVIYAM by A.S Studio. All rights reserved.</p>
-        <div class="flex items-center gap-3">
-          <span>COD (₹100 Advance) · Secured via Razorpay</span>
-          <button
-            id="footer-secret-lock-btn"
-            type="button"
-            onclick="if (window.openAdminAuth) { window.openAdminAuth(); }"
-            aria-label="Staff Login"
-            title="Staff Login"
-            class="relative z-50 cursor-pointer p-2 rounded-full text-rosewood/60 hover:text-rosewood hover:bg-blushSoft transition touch-fast"
-          >
-            <svg class="w-4 h-4 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-            </svg>
+    <!-- PAGE 03: PRODUCT DETAILS -->
+    <div id="page-pdp" class="page-view">
+      <div class="container" style="padding-top:16px;padding-bottom:32px">
+        <button class="link-more" style="margin-bottom:12px" data-nav="shop">← Back to Collection</button>
+        <div id="pdp-container"></div>
+        <section class="section" style="padding-bottom:0">
+          <h2 class="section-title" style="margin-bottom:16px">You May Also Like</h2>
+          <div id="pdp-related" class="prod-grid"></div>
+        </section>
+      </div>
+    </div>
+
+    <!-- PAGE 04: SEARCH -->
+    <div id="page-search" class="page-view">
+      <div class="container" style="padding-top:20px;padding-bottom:32px;max-width:760px">
+        <h1 class="section-title" style="margin-bottom:14px">Search</h1>
+        <input id="search-page-input" class="input" type="search" placeholder="Search dresses, kurta sets, linen, burgundy..." style="margin-bottom:18px" />
+        <div id="search-suggestions" style="margin-bottom:20px">
+          <p class="section-kicker" style="margin-bottom:8px">Popular Searches</p>
+          <div class="chip-row hide-scroll">
+            <button class="chip" data-q="Kurta">Kurta Sets</button>
+            <button class="chip" data-q="Linen">Linen</button>
+            <button class="chip" data-q="Gown">Dresses</button>
+            <button class="chip" data-q="Silk">Silk</button>
+            <button class="chip" data-q="Dupatta">Dupattas</button>
+          </div>
+        </div>
+        <div id="search-results" class="prod-grid"></div>
+        <div id="search-empty" style="display:none;text-align:center;padding:40px 16px">
+          <p class="serif" style="font-size:24px;margin-bottom:6px">No pieces found</p>
+          <p class="muted" style="font-size:13px">Try searching for Dresses, Kurta Sets, Tops, or Silk.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAGE 05: FILTER & SORT -->
+    <div id="page-filter" class="page-view">
+      <div class="container" style="padding-top:20px;padding-bottom:32px;max-width:600px">
+        <div class="section-head">
+          <h1 class="section-title">Filter &amp; Sort</h1>
+          <button id="filter-reset-btn" class="link-more">Reset All</button>
+        </div>
+        <div class="card-box" style="display:flex;flex-direction:column;gap:20px">
+          <div>
+            <p class="section-kicker" style="margin-bottom:8px">Sort By</p>
+            <select id="f-sort" class="select">
+              <option value="recommended">Recommended</option>
+              <option value="newest">Newest</option>
+              <option value="price_asc">Price Low to High</option>
+              <option value="price_desc">Price High to Low</option>
+              <option value="bestselling">Best Selling</option>
+            </select>
+          </div>
+          <div>
+            <p class="section-kicker" style="margin-bottom:8px">Category</p>
+            <div id="f-cats" class="chip-row" style="flex-wrap:wrap"></div>
+          </div>
+          <div>
+            <p class="section-kicker" style="margin-bottom:8px">Size</p>
+            <div id="f-sizes" class="size-row"></div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;margin-bottom:8px">
+              <p class="section-kicker">Max Price</p>
+              <span id="f-price-label" style="font-size:13px;font-weight:600">₹10,000</span>
+            </div>
+            <input id="f-price" type="range" min="1000" max="10000" step="500" value="10000" style="width:100%;accent-color:var(--burgundy)" />
+          </div>
+          <button id="f-apply-btn" class="btn btn-primary btn-block">Apply Filters</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAGE 06: WISHLIST -->
+    <div id="page-wishlist" class="page-view">
+      <div class="container" style="padding-top:24px;padding-bottom:32px">
+        <h1 class="section-title" style="margin-bottom:18px">Your Wishlist</h1>
+        <div id="wishlist-grid" class="prod-grid"></div>
+        <div id="wishlist-empty" style="display:none;text-align:center;padding:56px 16px">
+          <p class="serif" style="font-size:28px;margin-bottom:8px">Your wishlist is empty</p>
+          <p class="muted" style="font-size:14px;margin-bottom:20px">Save your favourite silhouettes to revisit them anytime.</p>
+          <button class="btn btn-primary" data-nav="shop">Explore Collection</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAGE 07: SHOPPING BAG -->
+    <div id="page-bag" class="page-view">
+      <div class="container" style="padding-top:24px;padding-bottom:32px;max-width:860px">
+        <h1 class="section-title" style="margin-bottom:18px">Shopping Bag</h1>
+        <div id="bag-content"></div>
+      </div>
+    </div>
+
+    <!-- PAGE 08: CHECKOUT -->
+    <div id="page-checkout" class="page-view">
+      <div class="container" style="padding-top:24px;padding-bottom:40px;max-width:680px">
+        <button class="link-more" style="margin-bottom:8px" data-nav="bag">← Back to Bag</button>
+        <h1 class="section-title" style="margin-bottom:18px">Checkout</h1>
+        <form id="checkout-form" class="card-box" style="display:flex;flex-direction:column;gap:14px">
+          <p class="section-kicker">Contact &amp; Delivery</p>
+          <input required id="co-name" class="input" type="text" placeholder="Full Name" />
+          <input required id="co-phone" class="input" type="tel" placeholder="Mobile / WhatsApp Number" />
+          <textarea required id="co-address" class="textarea" rows="3" placeholder="Full Delivery Address &amp; Pincode"></textarea>
+
+          <p class="section-kicker" style="margin-top:6px">Payment Method</p>
+          <label id="pm-lbl-full" class="card-box" style="display:flex;gap:10px;align-items:flex-start;cursor:pointer;border-color:var(--burgundy);padding:14px">
+            <input type="radio" name="paymethod" value="full" checked style="accent-color:var(--burgundy);margin-top:3px" />
+            <div>
+              <div style="font-size:14px;font-weight:600">Full Online Payment (UPI / Cards)</div>
+              <div class="muted" style="font-size:12px">Instant payment secured by Razorpay</div>
+            </div>
+          </label>
+          <label id="pm-lbl-cod" class="card-box" style="display:flex;gap:10px;align-items:flex-start;cursor:pointer;padding:14px">
+            <input type="radio" name="paymethod" value="partial_cod" style="accent-color:var(--burgundy);margin-top:3px" />
+            <div>
+              <div style="font-size:14px;font-weight:600">Cash on Delivery (<span id="cod-adv-lbl">₹100</span> Advance)</div>
+              <div class="muted" style="font-size:12px">Pay ₹100 shipping advance online now; pay balance on delivery</div>
+            </div>
+          </label>
+
+          <div style="background:var(--cream);border:1px solid var(--border);border-radius:var(--radius);padding:14px">
+            <div class="summary-row"><span>Order Total</span><span id="co-total">₹0</span></div>
+            <div id="co-adv-row" class="summary-row" style="display:none;color:var(--burgundy);font-weight:600"><span>Advance Payable Now</span><span id="co-adv">₹100</span></div>
+            <div id="co-bal-row" class="summary-row summary-total" style="display:none"><span>Balance on Delivery (COD)</span><span id="co-bal">₹0</span></div>
+          </div>
+
+          <button id="co-submit-btn" class="btn btn-primary btn-block" type="submit">Place Order</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- PAGE 09: ORDER SUCCESS -->
+    <div id="page-success" class="page-view">
+      <div class="container" style="padding:48px 16px;max-width:560px;text-align:center">
+        <div class="card-box" style="padding:36px 24px">
+          <div style="width:52px;height:52px;border-radius:999px;background:var(--cream);color:var(--burgundy);display:flex;align-items:center;justify-content:center;margin:0 auto 16px;font-size:22px;border:1px solid var(--border)">✓</div>
+          <p class="section-kicker">Order Confirmed</p>
+          <h1 class="section-title" style="margin-bottom:8px">Thank You</h1>
+          <p id="success-order-id" style="font-size:13px;font-weight:600;color:var(--burgundy);margin-bottom:10px"></p>
+          <p class="muted" style="font-size:14px;margin-bottom:22px">Your order has been received. Estimated delivery is 5–7 business days. Our studio will send tracking updates on WhatsApp.</p>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <a id="success-wa-link" href="#" target="_blank" class="btn btn-primary btn-block">Send Order on WhatsApp</a>
+            <button class="btn btn-outline btn-block" data-nav="home">Continue Shopping</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAGE 10: MY ACCOUNT -->
+    <div id="page-account" class="page-view">
+      <div class="container" style="padding-top:24px;padding-bottom:32px;max-width:640px">
+        <h1 class="section-title" style="margin-bottom:18px">My Account</h1>
+        <div class="card-box" style="display:flex;flex-direction:column;gap:14px">
+          <p class="section-kicker">Quick Access</p>
+          <button class="btn btn-outline btn-block" style="justify-content:space-between" data-nav="wishlist"><span>My Wishlist</span><span>→</span></button>
+          <button class="btn btn-outline btn-block" style="justify-content:space-between" data-nav="bag"><span>Shopping Bag</span><span>→</span></button>
+          <button class="btn btn-outline btn-block" style="justify-content:space-between" data-policy="refund"><span>Returns &amp; Exchanges (3 Days)</span><span>→</span></button>
+          <button class="btn btn-outline btn-block" style="justify-content:space-between" data-policy="contact"><span>Help &amp; Concierge</span><span>→</span></button>
+          <button class="btn btn-primary btn-block" style="margin-top:6px" id="acct-admin-btn">Staff / Admin Access</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAGE 11: ABOUT OVIYAM -->
+    <div id="page-about" class="page-view">
+      <div class="container" style="padding-top:24px;padding-bottom:40px;max-width:780px">
+        <p class="section-kicker">Our Story</p>
+        <h1 class="section-title" style="margin-bottom:14px">OVIYAM — By A.S STUDIO</h1>
+        <img src="https://images.unsplash.com/photo-1583391733956-3750e0ff4e8b?auto=format&fit=crop&w=1000&q=80" alt="OVIYAM Atelier" style="width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:12px;border:1px solid var(--border);margin-bottom:22px" />
+        <div style="display:flex;flex-direction:column;gap:14px;font-size:15px;line-height:1.75;color:var(--text)">
+          <p><strong>OVIYAM</strong> is the exclusive women's fashion label under the parent brand <strong>A.S STUDIO</strong>, based in Amarambalam, Kerala.</p>
+          <p>Inspired by quiet luxury and effortless drape, every piece is crafted in small batches using breathable natural fabrics in refined tones of burgundy, ivory, dusty rose, and soft cream.</p>
+          <p><strong>Atelier Address:</strong><br/>Oviyam by A.S Studio, Kootampara, Pookkottumpadam Road, Amarambalam P.O, Kerala – 679332<br/>Phone / WhatsApp: +91 7306314164<br/>Email: ashiqillikkal25@gmail.com</p>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="brand-wordmark" style="margin-bottom:4px">OVIYAM</div>
+          <p style="font-size:10px;letter-spacing:0.22em;text-transform:uppercase;color:var(--text-muted);margin-bottom:12px">The Art of Fashion · By A.S STUDIO</p>
+          <p class="muted" style="font-size:13px;line-height:1.6">
+            Kootampara, Pookkottumpadam Road,<br/>
+            Amarambalam P.O, Kerala – 679332
+          </p>
+        </div>
+        <div>
+          <p class="footer-heading">Policies</p>
+          <ul class="footer-list">
+            <li><button data-policy="about">About Us</button></li>
+            <li><button data-policy="contact">Contact Us</button></li>
+            <li><button data-policy="shipping">Shipping &amp; Delivery Policy</button></li>
+            <li><button data-policy="refund">Return, Exchange &amp; Refund (3 Days)</button></li>
+            <li><button data-policy="privacy">Privacy Policy</button></li>
+            <li><button data-policy="terms">Terms &amp; Conditions</button></li>
+          </ul>
+        </div>
+        <div>
+          <p class="footer-heading">Concierge</p>
+          <ul class="footer-list">
+            <li><a href="https://wa.me/917306314164" target="_blank">WhatsApp: +91 7306314164</a></li>
+            <li><a href="mailto:ashiqillikkal25@gmail.com">ashiqillikkal25@gmail.com</a></li>
+            <li>Mon – Sat · 10:00 AM – 7:00 PM IST</li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 OVIYAM by A.S Studio. All rights reserved.</span>
+        <div style="display:flex;align-items:center;gap:10px">
+          <span>COD (₹100 Advance) · Secured by Razorpay</span>
+          <button id="footer-lock-btn" class="icon-btn" style="width:36px;height:36px;color:var(--burgundy)" aria-label="Staff Login">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
           </button>
         </div>
       </div>
     </div>
   </footer>
 
+  <!-- Fixed 5-Icon Mobile Bottom Nav -->
+  <nav class="bottom-nav" aria-label="Mobile Navigation">
+    <button class="bnav-item active" data-nav="home">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+      <span>Home</span>
+    </button>
+    <button class="bnav-item" data-nav="shop">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      <span>Shop</span>
+    </button>
+    <button class="bnav-item" data-nav="wishlist">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+      <span>Wishlist</span>
+    </button>
+    <button class="bnav-item" data-nav="bag">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6 8h12l1 12H5L6 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
+      <span id="bnav-bag-badge" class="bnav-badge" style="display:none">0</span>
+      <span>Bag</span>
+    </button>
+    <button class="bnav-item" data-nav="account">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+      <span>Account</span>
+    </button>
+  </nav>
+
+  <!-- Mobile Drawer -->
+  <div id="mobile-drawer" class="overlay drawer-overlay">
+    <div class="drawer-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;padding-bottom:14px;border-bottom:1px solid var(--border)">
+        <span class="brand-wordmark" style="font-size:20px">OVIYAM</span>
+        <button id="drawer-close-btn" class="icon-btn" aria-label="Close">×</button>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:14px;font-size:15px;font-weight:500">
+        <button style="text-align:left;padding:6px 0" data-nav="home">Home</button>
+        <button style="text-align:left;padding:6px 0" data-nav="shop">Shop Collection</button>
+        <button style="text-align:left;padding:6px 0" data-nav="search">Search</button>
+        <button style="text-align:left;padding:6px 0" data-nav="wishlist">Wishlist</button>
+        <button style="text-align:left;padding:6px 0" data-nav="bag">Shopping Bag</button>
+        <button style="text-align:left;padding:6px 0" data-nav="about">About OVIYAM</button>
+        <button style="text-align:left;padding:6px 0" data-nav="account">My Account</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Policy Modal -->
-  <div id="policy-modal" class="hidden fixed inset-0 z-[9995] bg-ink/55 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-blush w-full max-w-2xl max-h-[88vh] overflow-y-auto rounded-3xl border border-line shadow-2xl p-6 sm:p-8 space-y-4">
-      <div class="flex items-center justify-between border-b border-line pb-3">
-        <h3 id="policy-title" class="font-serif text-2xl sm:text-3xl text-rosewood font-medium"></h3>
-        <button id="policy-close-btn" type="button" class="text-2xl text-muted hover:text-rosewood leading-none px-2">×</button>
+  <div id="policy-modal" class="overlay">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--border)">
+        <h3 id="policy-title" class="serif" style="font-size:26px;color:var(--burgundy)"></h3>
+        <button id="policy-close-btn" class="icon-btn" style="font-size:22px">×</button>
       </div>
-      <div id="policy-body" class="text-sm text-ink/85 leading-relaxed space-y-3"></div>
+      <div id="policy-body" style="font-size:14px;line-height:1.7;color:var(--text);display:flex;flex-direction:column;gap:10px"></div>
     </div>
   </div>
 
-  <!-- Product Modal -->
-  <div id="product-modal" class="hidden fixed inset-0 z-50 bg-ink/55 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-blush w-full max-w-4xl max-h-[92vh] overflow-y-auto rounded-3xl border border-line shadow-2xl grid md:grid-cols-2">
-      <div class="p-4 sm:p-6 bg-blushSoft/60">
-        <div class="relative aspect-[4/5] rounded-2xl overflow-hidden bg-white border border-line">
-          <img id="pd-main-img" src="" alt="" class="w-full h-full object-cover" />
-          <button id="pd-prev-btn" type="button" class="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-blush/90 text-ink flex items-center justify-center shadow hover:bg-white">‹</button>
-          <button id="pd-next-btn" type="button" class="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-blush/90 text-ink flex items-center justify-center shadow hover:bg-white">›</button>
-          <span id="pd-counter" class="absolute bottom-3 right-3 px-2.5 py-1 rounded-full bg-ink/65 text-blush text-[11px]">1 / 1</span>
-        </div>
-        <div id="pd-thumbs" class="flex gap-2 mt-3 overflow-x-auto no-scrollbar"></div>
-      </div>
-      <div class="p-6 sm:p-8 flex flex-col justify-between gap-6">
-        <div>
-          <div class="flex items-start justify-between gap-4">
-            <div>
-              <p id="pd-category" class="text-[11px] uppercase tracking-[0.22em] text-rosewood"></p>
-              <h3 id="pd-name" class="font-serif text-3xl font-medium mt-1"></h3>
-            </div>
-            <button id="pd-close-btn" type="button" class="text-muted hover:text-rosewood text-2xl leading-none px-2">×</button>
-          </div>
-          <p id="pd-price" class="text-xl font-semibold text-ink mt-3"></p>
-          <p id="pd-desc" class="text-sm text-muted leading-relaxed mt-4"></p>
-          <div class="mt-6">
-            <p class="text-xs uppercase tracking-[0.18em] text-ink font-medium mb-2.5">Select Size</p>
-            <div id="pd-sizes" class="flex flex-wrap gap-2"></div>
-          </div>
-          <p class="text-[11px] text-rosewood mt-4">3-Day Easy Return &amp; Exchange available on eligible orders.</p>
-        </div>
-        <button id="pd-add-btn" type="button" class="w-full py-3.5 rounded-full bg-rosewood hover:bg-rosewoodDark text-blush text-xs uppercase tracking-[0.22em] font-semibold transition">Add to Bag</button>
+  <!-- Admin Auth Modal -->
+  <div id="admin-auth-modal" class="overlay">
+    <div class="modal-card" style="max-width:380px;text-align:center">
+      <h3 class="serif" style="font-size:26px;color:var(--burgundy);margin-bottom:4px">OVIYAM Staff Access</h3>
+      <p class="muted" style="font-size:12px;margin-bottom:16px">Enter password to manage products &amp; settings</p>
+      <input id="admin-pw-input" class="input" type="password" placeholder="Enter password" style="margin-bottom:10px" />
+      <p id="admin-pw-err" style="display:none;font-size:12px;color:#b91c1c;margin-bottom:10px">Invalid password.</p>
+      <div style="display:flex;gap:10px">
+        <button id="admin-auth-cancel" class="btn btn-outline" style="flex:1">Cancel</button>
+        <button id="admin-auth-submit" class="btn btn-primary" style="flex:1">Unlock</button>
       </div>
     </div>
   </div>
 
-  <!-- Cart Drawer -->
-  <div id="cart-drawer" class="hidden fixed inset-0 z-50 bg-ink/50 backdrop-blur-sm flex justify-end">
-    <div class="bg-blush w-full max-w-md h-full flex flex-col border-l border-line shadow-2xl">
-      <div class="px-6 py-5 border-b border-line flex items-center justify-between">
-        <h3 class="font-serif text-2xl">Your Bag</h3>
-        <button id="cart-close-btn" type="button" class="text-2xl text-muted hover:text-rosewood leading-none">×</button>
+  <!-- Admin Portal Modal -->
+  <div id="admin-portal-modal" class="overlay">
+    <div class="modal-card" style="max-width:680px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--border)">
+        <h3 class="serif" style="font-size:26px;color:var(--burgundy)">Admin Portal</h3>
+        <button id="admin-portal-close" class="btn btn-outline btn-sm">Close</button>
       </div>
-      <div id="cart-items" class="flex-1 overflow-y-auto px-6 py-4 space-y-4"></div>
-      <div class="border-t border-line px-6 py-5 space-y-4 bg-blushSoft/40">
-        <div class="flex items-center justify-between text-sm font-semibold">
-          <span>Subtotal</span>
-          <span id="cart-subtotal">₹0</span>
+      <form id="admin-add-form" style="display:flex;flex-direction:column;gap:12px;margin-bottom:24px">
+        <p class="section-kicker">Add New Product</p>
+        <input required id="ap-name" class="input" placeholder="Product Name" />
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <input required id="ap-price" class="input" type="number" placeholder="Selling Price (₹)" />
+          <input id="ap-mrp" class="input" type="number" placeholder="Original Price / MRP (₹)" />
         </div>
-        <button id="checkout-open-btn" type="button" class="w-full py-3.5 rounded-full bg-rosewood hover:bg-rosewoodDark text-blush text-xs uppercase tracking-[0.22em] font-semibold transition">Proceed to Checkout</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Checkout Modal -->
-  <div id="checkout-modal" class="hidden fixed inset-0 z-50 bg-ink/55 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-blush w-full max-w-lg max-h-[92vh] overflow-y-auto rounded-3xl border border-line shadow-2xl p-6 sm:p-8 space-y-5">
-      <div class="flex items-center justify-between">
-        <h3 class="font-serif text-2xl">Complete Your Order</h3>
-        <button id="checkout-close-btn" type="button" class="text-2xl text-muted hover:text-rosewood leading-none">×</button>
-      </div>
-      <form id="checkout-form" class="space-y-3.5">
-        <input required id="co-name" type="text" placeholder="Full Name" class="w-full px-4 py-3 rounded-xl bg-white border border-line text-sm outline-none focus:border-rosewood" />
-        <input required id="co-phone" type="tel" placeholder="WhatsApp / Mobile Number" class="w-full px-4 py-3 rounded-xl bg-white border border-line text-sm outline-none focus:border-rosewood" />
-        <textarea required id="co-address" rows="3" placeholder="Full Delivery Address &amp; Pincode" class="w-full px-4 py-3 rounded-xl bg-white border border-line text-sm outline-none focus:border-rosewood"></textarea>
-        <div class="pt-1 space-y-2">
-          <p class="text-xs uppercase tracking-[0.18em] text-muted">Payment Method</p>
-          <div class="grid grid-cols-1 gap-2 text-xs">
-            <label id="pm-label-full" class="flex items-start gap-2.5 p-3 rounded-xl bg-white border border-rosewood cursor-pointer transition">
-              <input type="radio" name="paymethod" value="full" checked class="accent-rosewood mt-0.5" />
-              <div>
-                <div class="font-semibold text-ink">Full Online Payment</div>
-                <div class="text-[11px] text-muted">Pay full amount via UPI / GPay / PhonePe / Cards (Razorpay)</div>
-              </div>
-            </label>
-            <label id="pm-label-cod" class="flex items-start gap-2.5 p-3 rounded-xl bg-white border border-line cursor-pointer transition">
-              <input type="radio" name="paymethod" value="partial_cod" class="accent-rosewood mt-0.5" />
-              <div>
-                <div class="font-semibold text-ink">Cash on Delivery (<span id="cod-adv-label">₹100</span> Advance)</div>
-                <div class="text-[11px] text-muted">Pay shipping advance online now; pay the balance amount on delivery</div>
-              </div>
-            </label>
-          </div>
-          <div id="co-summary-box" class="text-xs bg-blushSoft/80 px-3.5 py-2.5 rounded-xl space-y-1 border border-line/70">
-            <div class="flex justify-between text-muted"><span>Order Total</span><span id="co-total">₹0</span></div>
-            <div id="co-adv-row" class="hidden flex justify-between font-medium text-rosewood"><span>Advance Payable Now</span><span id="co-advance">₹100</span></div>
-            <div id="co-bal-row" class="hidden flex justify-between font-medium text-ink"><span>Balance on Delivery (COD)</span><span id="co-balance">₹0</span></div>
-          </div>
-        </div>
-        <button id="co-submit-btn" type="submit" class="w-full py-3.5 rounded-full bg-rosewood hover:bg-rosewoodDark text-blush text-xs uppercase tracking-[0.2em] font-semibold transition">Pay Now via Razorpay</button>
+        <select id="ap-cat" class="select">
+          <option value="Dresses">Dresses</option>
+          <option value="Kurta Sets">Kurta Sets</option>
+          <option value="Tops">Tops</option>
+          <option value="Dupattas">Dupattas</option>
+          <option value="Bottoms">Bottoms</option>
+        </select>
+        <input id="ap-img-url" class="input" type="url" placeholder="Image URL (optional)" />
+        <input id="ap-img-file" type="file" accept="image/*" />
+        <textarea id="ap-desc" class="textarea" rows="2" placeholder="Description & fabric details"></textarea>
+        <button class="btn btn-primary btn-block" type="submit">Publish Product</button>
       </form>
-    </div>
-  </div>
-
-  <!-- Password Modal -->
-  <div id="admin-auth-modal" class="hidden fixed inset-0 z-[9999] bg-ink/65 backdrop-blur-sm flex items-center justify-center p-4">
-    <div id="admin-auth-card" class="bg-blush w-full max-w-sm rounded-2xl border border-line shadow-2xl p-7 text-center space-y-4">
-      <div>
-        <h3 class="font-serif text-2xl text-rosewood">OVIYAM Staff Access</h3>
-        <p class="text-xs text-muted mt-1">Enter password to unlock Product Upload</p>
-      </div>
-      <div class="relative">
-        <input id="admin-password-input" type="password" placeholder="Enter password" class="w-full px-4 py-3 pr-16 rounded-xl bg-white border border-line text-sm outline-none focus:border-rosewood" />
-        <button id="toggle-pw-btn" type="button" class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted hover:text-rosewood">Show</button>
-      </div>
-      <p id="admin-auth-error" class="hidden text-xs text-red-600">Invalid password. Please try again.</p>
-      <div class="flex gap-2.5 pt-1">
-        <button id="admin-auth-cancel" type="button" class="flex-1 py-2.5 rounded-xl border border-line text-xs uppercase tracking-wider text-muted hover:text-ink">Cancel</button>
-        <button id="admin-auth-submit" type="button" class="flex-1 py-2.5 rounded-xl bg-rosewood hover:bg-rosewoodDark text-blush text-xs uppercase tracking-wider font-semibold">Unlock</button>
+      <div style="border-top:1px solid var(--border);padding-top:16px">
+        <p class="section-kicker" style="margin-bottom:10px">Store Settings</p>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <input id="set-rzp" class="input" placeholder="Razorpay Key ID" />
+          <input id="set-cod" class="input" type="number" placeholder="COD Advance (₹)" />
+          <input id="set-wa" class="input" placeholder="WhatsApp Number (917306314164)" />
+          <button id="save-set-btn" class="btn btn-outline btn-block" type="button">Save Settings</button>
+        </div>
       </div>
     </div>
   </div>
 
-  <!-- Admin Portal -->
-  <div id="admin-portal" class="hidden fixed inset-0 z-[9998] bg-ink/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
-    <div class="bg-blush w-full max-w-5xl max-h-[92vh] overflow-y-auto rounded-3xl border border-line shadow-2xl">
-      <div class="sticky top-0 z-10 bg-blush/95 backdrop-blur border-b border-line px-6 py-4 flex items-center justify-between gap-4">
-        <div>
-          <h3 class="font-serif text-2xl text-rosewood">OVIYAM Admin Portal</h3>
-          <p class="text-[11px] text-muted">Manage products, photos &amp; store settings (saved in browser)</p>
-        </div>
-        <button id="admin-logout-btn" type="button" class="px-4 py-2 rounded-full border border-rosewood/40 text-rosewood text-xs uppercase tracking-wider hover:bg-rosewood hover:text-blush transition">Lock / Close</button>
-      </div>
-
-      <div class="px-6 pt-4 flex gap-2 border-b border-line">
-        <button type="button" data-tab="add" class="admin-tab px-4 py-2.5 text-xs uppercase tracking-wider border-b-2 border-rosewood text-rosewood font-semibold">Add Product</button>
-        <button type="button" data-tab="inventory" class="admin-tab px-4 py-2.5 text-xs uppercase tracking-wider border-b-2 border-transparent text-muted">Inventory</button>
-        <button type="button" data-tab="settings" class="admin-tab px-4 py-2.5 text-xs uppercase tracking-wider border-b-2 border-transparent text-muted">Settings</button>
-      </div>
-
-      <div id="tab-add" class="admin-panel p-6">
-        <form id="add-product-form" class="grid md:grid-cols-2 gap-6">
-          <div class="space-y-4">
-            <input required id="ap-name" type="text" placeholder="Product Name" class="w-full px-4 py-3 rounded-xl bg-white border border-line text-sm outline-none focus:border-rosewood" />
-            <div class="grid grid-cols-2 gap-3">
-              <input required id="ap-price" type="number" min="1" placeholder="Price (₹)" class="w-full px-4 py-3 rounded-xl bg-white border border-line text-sm outline-none focus:border-rosewood" />
-              <select id="ap-category" class="w-full px-4 py-3 rounded-xl bg-white border border-line text-sm outline-none focus:border-rosewood">
-                <option value="Couture Gowns">Couture Gowns</option>
-                <option value="Linen &amp; Silk">Linen &amp; Silk</option>
-                <option value="Ethnic Elegance">Ethnic Elegance</option>
-                <option value="Essentials">Essentials</option>
-              </select>
-            </div>
-            <input id="ap-sizes" type="text" value="XS, S, M, L, XL" placeholder="Sizes (comma separated)" class="w-full px-4 py-3 rounded-xl bg-white border border-line text-sm outline-none focus:border-rosewood" />
-            <textarea id="ap-desc" rows="3" placeholder="Product description, fabric details..." class="w-full px-4 py-3 rounded-xl bg-white border border-line text-sm outline-none focus:border-rosewood"></textarea>
-            <button type="submit" class="w-full py-3.5 rounded-full bg-rosewood hover:bg-rosewoodDark text-blush text-xs uppercase tracking-[0.2em] font-semibold">Publish Product</button>
-          </div>
-          <div class="space-y-3">
-            <div class="flex items-center justify-between">
-              <p class="text-xs uppercase tracking-[0.18em] text-ink font-semibold">Product Photos (Up to 6)</p>
-              <span id="ap-photo-count" class="text-xs text-muted">0 / 6</span>
-            </div>
-            <label class="block border-2 border-dashed border-line hover:border-rosewood rounded-2xl p-5 text-center cursor-pointer bg-white/70 transition">
-              <input id="ap-files" type="file" accept="image/*" multiple class="hidden" />
-              <p class="text-sm text-rosewood font-medium">Tap to upload photos</p>
-              <p class="text-[11px] text-muted mt-1">Select up to 6 images (auto-compressed)</p>
-            </label>
-            <div class="flex gap-2">
-              <input id="ap-url-input" type="url" placeholder="Or paste image URL..." class="flex-1 px-3 py-2 rounded-xl bg-white border border-line text-xs outline-none focus:border-rosewood" />
-              <button id="ap-add-url-btn" type="button" class="px-4 py-2 rounded-xl bg-blushSoft border border-line text-xs font-medium hover:border-rosewood">Add URL</button>
-            </div>
-            <div id="ap-preview-grid" class="grid grid-cols-3 gap-2.5"></div>
-          </div>
-        </form>
-      </div>
-
-      <div id="tab-inventory" class="admin-panel hidden p-6">
-        <div id="inventory-list" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
-      </div>
-
-      <div id="tab-settings" class="admin-panel hidden p-6 max-w-xl space-y-4">
-        <div>
-          <label class="text-xs uppercase tracking-wider text-muted">Razorpay Key ID</label>
-          <input id="set-rzp-key" type="text" placeholder="rzp_live_..." class="w-full mt-1 px-4 py-3 rounded-xl bg-white border border-line text-sm outline-none focus:border-rosewood" />
-        </div>
-        <div>
-          <label class="text-xs uppercase tracking-wider text-muted">COD Advance / Shipping Charge (₹)</label>
-          <input id="set-cod-advance" type="number" min="1" placeholder="100" class="w-full mt-1 px-4 py-3 rounded-xl bg-white border border-line text-sm outline-none focus:border-rosewood" />
-        </div>
-        <div>
-          <label class="text-xs uppercase tracking-wider text-muted">WhatsApp Business Number (with country code)</label>
-          <input id="set-wa" type="text" placeholder="917306314164" class="w-full mt-1 px-4 py-3 rounded-xl bg-white border border-line text-sm outline-none focus:border-rosewood" />
-        </div>
-        <div>
-          <label class="text-xs uppercase tracking-wider text-muted">UPI ID (Optional Backup)</label>
-          <input id="set-upi" type="text" placeholder="oviyam@upi" class="w-full mt-1 px-4 py-3 rounded-xl bg-white border border-line text-sm outline-none focus:border-rosewood" />
-        </div>
-        <div>
-          <label class="text-xs uppercase tracking-wider text-muted">Hero Headline</label>
-          <input id="set-hero-title" type="text" class="w-full mt-1 px-4 py-3 rounded-xl bg-white border border-line text-sm outline-none focus:border-rosewood" />
-        </div>
-        <div>
-          <label class="text-xs uppercase tracking-wider text-muted">Hero Subtitle</label>
-          <textarea id="set-hero-sub" rows="2" class="w-full mt-1 px-4 py-3 rounded-xl bg-white border border-line text-sm outline-none focus:border-rosewood"></textarea>
-        </div>
-        <div>
-          <label class="text-xs uppercase tracking-wider text-muted">Custom Logo Image (Optional)</label>
-          <input id="set-logo-file" type="file" accept="image/*" class="w-full mt-1 text-xs" />
-        </div>
-        <button id="save-settings-btn" type="button" class="px-6 py-3 rounded-full bg-rosewood hover:bg-rosewoodDark text-blush text-xs uppercase tracking-[0.2em] font-semibold">Save Settings</button>
-      </div>
-    </div>
-  </div>
+  <div id="toast" class="toast"></div>
 
   <script>
-    var ADMIN_PASSWORD = "illikkal164";
-    var RAZORPAY_KEY_ID = "rzp_live_TxHg65knZZVaoR";
-    var MAX_PHOTOS = 6;
-    var CATEGORIES = ["All", "Couture Gowns", "Linen & Silk", "Ethnic Elegance", "Essentials"];
+    (function () {
+      var ADMIN_PW = "illikkal164";
+      var DEFAULT_RZP = "rzp_live_TxHg65knZZVaoR";
 
-    var POLICIES = {
-      about: {
-        title: "About Us",
-        body: "<p><strong>OVIYAM</strong> is a dedicated ladies fashion brand operating under the parent brand <strong>A.S Studio</strong>, based in Amarambalam, Kerala, crafted to bring timeless elegance to modern women's wear.</p><p>Each garment is thoughtfully designed in small batches using breathable natural fabrics such as linen, silk, and soft drape blends—tailored for comfort, longevity, and understated luxury.</p><p><strong>Registered Address:</strong><br/>Oviyam by A.S Studio<br/>Kootampara, Pookkottumpadam Road,<br/>Amarambalam P.O, Kerala – 679332</p>"
-      },
-      contact: {
-        title: "Contact Us",
-        body: "<p>We are happy to assist you with sizing, orders, shipping updates, returns, or exchanges.</p><p><strong>Business Name:</strong> Oviyam by A.S Studio<br/><strong>Address:</strong> Kootampara, Pookkottumpadam Road, Amarambalam P.O, Kerala – 679332<br/><strong>Phone / WhatsApp:</strong> +91 7306314164<br/><strong>Email:</strong> ashiqillikkal25@gmail.com<br/><strong>Working Hours:</strong> Monday – Saturday, 10:00 AM – 7:00 PM IST</p>"
-      },
-      shipping: {
-        title: "Shipping & Delivery Policy",
-        body: "<p>We ship orders across India through reliable courier partners.</p><p><strong>Order Processing:</strong> Orders are processed and dispatched within 2–3 business days after payment confirmation.</p><p><strong>Estimated Delivery Time:</strong> 5–7 business days depending on your delivery location and pincode.</p><p><strong>Shipping Charges:</strong> Complimentary shipping on orders above ₹2,999. Standard shipping charges apply for orders below ₹2,999.</p><p>Tracking details will be shared via WhatsApp or email once your order is dispatched.</p>"
-      },
-      refund: {
-        title: "Return, Exchange & Refund Policy",
-        body: "<p>At <strong>OVIYAM by A.S Studio</strong>, we offer a <strong>3-day return and exchange policy</strong> from the date of delivery.</p><p><strong>Eligibility:</strong></p><ul class='list-disc pl-5 space-y-1'><li>Items must be returned or requested for exchange within <strong>3 days of delivery</strong>.</li><li>Products must be unused, unwashed, unaltered, and in their original condition with tags and packaging intact.</li><li>An unboxing video is recommended for damaged or wrong-item claims.</li></ul><p><strong>How to Request:</strong> Contact us on WhatsApp at <strong>+91 7306314164</strong> or email <strong>ashiqillikkal25@gmail.com</strong> with your order details and Payment ID.</p><p><strong>Refund Timeline:</strong> Once the returned item is received and inspected, approved refunds will be processed back to the original payment method within <strong>5–7 business days</strong>.</p><p><strong>Order Cancellation:</strong> Orders can be cancelled within 12 hours of placing the order, provided they have not yet been dispatched.</p>"
-      },
-      privacy: {
-        title: "Privacy Policy",
-        body: "<p><strong>OVIYAM by A.S Studio</strong> respects your privacy and is committed to protecting your personal information.</p><p><strong>Information We Collect:</strong> When you place an order, we collect your name, phone number, email address, and delivery address solely to process and deliver your order and provide customer support.</p><p><strong>Payment Security:</strong> All online payments are processed securely through <strong>Razorpay</strong>. We do not store your credit/debit card numbers, UPI PINs, or banking passwords on our website.</p><p><strong>Data Sharing:</strong> We do not sell or rent your personal details to third parties. Information is shared only with delivery partners and payment processors as needed to fulfil your order.</p><p>For privacy-related queries, contact us at <strong>ashiqillikkal25@gmail.com</strong>.</p>"
-      },
-      terms: {
-        title: "Terms & Conditions",
-        body: "<p>Welcome to <strong>OVIYAM by A.S Studio</strong>. By accessing or purchasing from our website, you agree to the following terms:</p><ul class='list-disc pl-5 space-y-1'><li>All product prices are listed in Indian Rupees (INR ₹).</li><li>We strive to display accurate product colours and details; slight variations may occur due to lighting and screen settings.</li><li>Orders are confirmed upon successful full payment via Razorpay, or upon paying the ₹100 advance shipping charge for Cash on Delivery (COD) orders (with the balance payable on delivery).</li><li>We reserve the right to cancel or refuse an order in rare cases of stock unavailability or pricing errors, in which case a full refund will be initiated promptly.</li><li>All content, images, and branding on this site belong to OVIYAM, a ladies brand under A.S Studio.</li></ul><p>Any disputes shall be subject to the jurisdiction of courts in Kerala, India.</p>"
+      var CATEGORIES = [
+        { name: "Dresses", img: "https://images.unsplash.com/photo-1595777457583-95e059d581b8?auto=format&fit=crop&w=500&q=80" },
+        { name: "Kurta Sets", img: "https://images.unsplash.com/photo-1583391733956-3750e0ff4e8b?auto=format&fit=crop&w=500&q=80" },
+        { name: "Tops", img: "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=500&q=80" },
+        { name: "Dupattas", img: "https://images.unsplash.com/photo-1566174053879-31528523f8ae?auto=format&fit=crop&w=500&q=80" },
+        { name: "Bottoms", img: "https://images.unsplash.com/photo-1496747611176-843222e1e57c?auto=format&fit=crop&w=500&q=80" }
+      ];
+
+      var DEFAULT_PRODUCTS = [
+        { id: "ov1", name: "Rosewood Draped Gown", category: "Dresses", price: 4890, mrp: 5990, tag: "trending", colors: ["#963D43", "#321D1B", "#EBD7CB"], sizes: ["XS", "S", "M", "L", "XL", "XXL"], fabric: "Breathable Crepe Silk", desc: "Floor-length sculpted gown crafted in rich burgundy tones with fluid movement.", images: ["https://images.unsplash.com/photo-1595777457583-95e059d581b8?auto=format&fit=crop&w=800&q=82", "https://images.unsplash.com/photo-1566174053879-31528523f8ae?auto=format&fit=crop&w=800&q=82"] },
+        { id: "ov2", name: "Ivory Pure Linen Kurta Set", category: "Kurta Sets", price: 3290, mrp: 3990, tag: "bestseller", colors: ["#FFF4ED", "#B86B70", "#EBD7CB"], sizes: ["XS", "S", "M", "L", "XL"], fabric: "100% Pure Linen", desc: "Relaxed two-piece kurta set tailored from airy handloom-grade linen.", images: ["https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=800&q=82"] },
+        { id: "ov3", name: "Blush Silk Anarkali Set", category: "Kurta Sets", price: 5490, mrp: 6490, tag: "bestseller", colors: ["#B86B70", "#963D43"], sizes: ["XS", "S", "M", "L", "XL"], fabric: "Chanderi Silk Blend", desc: "Hand-finished blush silk ensemble crafted for intimate celebrations.", images: ["https://images.unsplash.com/photo-1583391733956-3750e0ff4e8b?auto=format&fit=crop&w=800&q=82"] },
+        { id: "ov4", name: "Atelier Bias Slip Dress", category: "Dresses", price: 2790, mrp: 3490, tag: "featured", colors: ["#EBD7CB", "#963D43"], sizes: ["XS", "S", "M", "L"], fabric: "Satin Viscose", desc: "Minimal bias-cut silhouette with understated sheen for effortless layering.", images: ["https://images.unsplash.com/photo-1496747611176-843222e1e57c?auto=format&fit=crop&w=800&q=82"] },
+        { id: "ov5", name: "Dusty Rose Organza Dupatta", category: "Dupattas", price: 1890, mrp: 2290, tag: "trending", colors: ["#B86B70", "#FFF4ED"], sizes: ["Free Size"], fabric: "Pure Organza", desc: "Feather-light sheer organza dupatta finished with delicate edging.", images: ["https://images.unsplash.com/photo-1566174053879-31528523f8ae?auto=format&fit=crop&w=800&q=82"] },
+        { id: "ov6", name: "Cream Pleated Linen Top", category: "Tops", price: 1990, mrp: 2490, tag: "featured", colors: ["#FFF4ED", "#806A65"], sizes: ["XS", "S", "M", "L", "XL"], fabric: "Linen Cotton", desc: "Structured minimalist top with subtle pintucks for refined daywear.", images: ["https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=800&q=82"] },
+        { id: "ov7", name: "Beige Wide-Leg Trousers", category: "Bottoms", price: 2190, mrp: 2790, tag: "bestseller", colors: ["#EBD7CB", "#321D1B"], sizes: ["XS", "S", "M", "L", "XL"], fabric: "Tencel Linen", desc: "High-waisted tailored trousers designed for crisp drape and comfort.", images: ["https://images.unsplash.com/photo-1496747611176-843222e1e57c?auto=format&fit=crop&w=800&q=82"] },
+        { id: "ov8", name: "Deep Burgundy Silk Kurta", category: "Kurta Sets", price: 4290, mrp: 4990, tag: "trending", colors: ["#783139", "#963D43"], sizes: ["S", "M", "L", "XL", "XXL"], fabric: "Mulberry Silk Blend", desc: "Evening-ready burgundy kurta set with clean minimalist tailoring.", images: ["https://images.unsplash.com/photo-1583391733956-3750e0ff4e8b?auto=format&fit=crop&w=800&q=82"] }
+      ];
+
+      var POLICIES = {
+        about: { title: "About Us", body: "<p><strong>OVIYAM</strong> is a dedicated ladies fashion label under parent brand <strong>A.S STUDIO</strong>, based in Amarambalam, Kerala.</p><p>Address: Kootampara, Pookkottumpadam Road, Amarambalam P.O, Kerala – 679332.</p>" },
+        contact: { title: "Contact Us", body: "<p><strong>Oviyam by A.S Studio</strong><br/>Kootampara, Pookkottumpadam Road, Amarambalam P.O, Kerala – 679332<br/>Phone / WhatsApp: +91 7306314164<br/>Email: ashiqillikkal25@gmail.com<br/>Hours: Mon–Sat, 10 AM – 7 PM IST</p>" },
+        shipping: { title: "Shipping & Delivery Policy", body: "<p>Orders are dispatched within 2–3 business days and delivered in 5–7 business days across India. Complimentary shipping on orders above ₹2,999.</p>" },
+        refund: { title: "Return, Exchange & Refund Policy", body: "<p>We offer a <strong>3-day return and exchange policy</strong> from the date of delivery for unused items with tags intact. Refunds are processed within 5–7 business days after inspection. Contact +91 7306314164 or ashiqillikkal25@gmail.com.</p>" },
+        privacy: { title: "Privacy Policy", body: "<p>We collect only necessary order and delivery information. Online payments are processed securely through <strong>Razorpay</strong>; we do not store card or UPI credentials.</p>" },
+        terms: { title: "Terms & Conditions", body: "<p>All prices are in INR (₹). Orders are confirmed upon full Razorpay payment or ₹100 COD advance payment (balance due on delivery). All content belongs to OVIYAM by A.S Studio.</p>" }
+      };
+
+      function load(k, fb) { try { var r = localStorage.getItem(k); return r ? JSON.parse(r) : fb; } catch (e) { return fb; } }
+      function save() {
+        try {
+          localStorage.setItem("oviyam_v2_products", JSON.stringify(state.products));
+          localStorage.setItem("oviyam_v2_wishlist", JSON.stringify(state.wishlist));
+          localStorage.setItem("oviyam_v2_bag", JSON.stringify(state.bag));
+          localStorage.setItem("oviyam_v2_settings", JSON.stringify(state.settings));
+        } catch (e) {}
       }
-    };
 
-    var DEFAULT_SETTINGS = {
-      razorpayKeyId: RAZORPAY_KEY_ID,
-      codAdvance: 100,
-      whatsapp: "917306314164",
-      upi: "oviyam@upi",
-      heroTitle: "Timeless Silhouettes, Crafted in Calm Elegance",
-      heroSubtitle: "Discover small-batch couture gowns, breathable handloom linen, and fluid silk ensembles designed to move effortlessly with you.",
-      logoDataUrl: ""
-    };
+      var state = {
+        products: load("oviyam_v2_products", DEFAULT_PRODUCTS),
+        wishlist: load("oviyam_v2_wishlist", []),
+        bag: load("oviyam_v2_bag", []),
+        settings: load("oviyam_v2_settings", { rzpKey: DEFAULT_RZP, codAdvance: 100, whatsapp: "917306314164" }),
+        page: "home",
+        filterCat: "All",
+        filterSize: "",
+        filterMaxPrice: 10000,
+        sortBy: "recommended",
+        activeProduct: null,
+        pdpSize: "",
+        pdpColor: "",
+        pdpImgIdx: 0
+      };
 
-    var DEFAULT_PRODUCTS = [
-      {
-        id: "ov-1",
-        name: "Rosewood Flowing Gown",
-        price: 4890,
-        category: "Couture Gowns",
-        sizes: ["XS", "S", "M", "L", "XL"],
-        description: "Signature floor-length draped gown in soft breathable crepe with a sculptural back and gentle flare.",
-        images: [
-          "https://images.unsplash.com/photo-1595777457583-95e059d581b8?auto=format&fit=crop&w=900&q=80",
-          "https://images.unsplash.com/photo-1566174053879-31528523f8ae?auto=format&fit=crop&w=900&q=80"
-        ]
-      },
-      {
-        id: "ov-2",
-        name: "Ivory Pure Linen Co-ord",
-        price: 3290,
-        category: "Linen & Silk",
-        sizes: ["S", "M", "L", "XL"],
-        description: "Relaxed two-piece tailored from 100% pure European-grade linen for effortless daytime elegance.",
-        images: [
-          "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=900&q=80"
-        ]
-      },
-      {
-        id: "ov-3",
-        name: "Blush Silk Anarkali",
-        price: 5490,
-        category: "Ethnic Elegance",
-        sizes: ["XS", "S", "M", "L"],
-        description: "Hand-finished blush silk ensemble crafted for intimate celebrations and timeless grace.",
-        images: [
-          "https://images.unsplash.com/photo-1583391733956-3750e0ff4e8b?auto=format&fit=crop&w=900&q=80"
-        ]
-      },
-      {
-        id: "ov-4",
-        name: "Atelier Slip Dress",
-        price: 2790,
-        category: "Essentials",
-        sizes: ["XS", "S", "M", "L"],
-        description: "Minimal bias-cut silhouette with understated sheen, designed for seamless layering.",
-        images: [
-          "https://images.unsplash.com/photo-1496747611176-843222e1e57c?auto=format&fit=crop&w=900&q=80"
-        ]
+      function inr(n) { return "₹" + Number(n || 0).toLocaleString("en-IN"); }
+      function disc(p) { return p.mrp && p.mrp > p.price ? Math.round(((p.mrp - p.price) / p.mrp) * 100) : 0; }
+      function toast(msg) {
+        var el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(window._t);
+        window._t = setTimeout(function () { el.classList.remove("show"); }, 2200);
       }
-    ];
 
-    function safeLoad(key, fallback) {
-      try {
-        var raw = localStorage.getItem(key);
-        return raw ? JSON.parse(raw) : fallback;
-      } catch (e) {
-        return fallback;
+      function updateBadges() {
+        var wc = state.wishlist.length;
+        var bc = state.bag.reduce(function (s, i) { return s + i.qty; }, 0);
+        var wb = document.getElementById("hdr-wish-badge");
+        var bb = document.getElementById("hdr-bag-badge");
+        var bnb = document.getElementById("bnav-bag-badge");
+        wb.style.display = wc ? "flex" : "none"; wb.textContent = wc;
+        bb.style.display = bc ? "flex" : "none"; bb.textContent = bc;
+        bnb.style.display = bc ? "flex" : "none"; bnb.textContent = bc;
       }
-    }
 
-    var state = {
-      products: safeLoad("oviyam_products", DEFAULT_PRODUCTS),
-      settings: safeLoad("oviyam_settings", DEFAULT_SETTINGS),
-      cart: safeLoad("oviyam_cart", []),
-      category: "All",
-      search: "",
-      activeProduct: null,
-      activeImgIdx: 0,
-      selectedSize: "",
-      pendingPhotos: []
-    };
-
-    if (!state.settings.razorpayKeyId) {
-      state.settings.razorpayKeyId = RAZORPAY_KEY_ID;
-    }
-    if (!state.settings.codAdvance || Number(state.settings.codAdvance) < 1) {
-      state.settings.codAdvance = 100;
-    }
-
-    function saveState() {
-      try {
-        localStorage.setItem("oviyam_products", JSON.stringify(state.products));
-        localStorage.setItem("oviyam_settings", JSON.stringify(state.settings));
-        localStorage.setItem("oviyam_cart", JSON.stringify(state.cart));
-        return true;
-      } catch (err) {
-        alert("Storage full! Please remove a few photos or older products and try again.");
-        return false;
-      }
-    }
-
-    function formatINR(n) {
-      return "₹" + Number(n || 0).toLocaleString("en-IN");
-    }
-
-    window.openAdminAuth = function () {
-      var modal = document.getElementById("admin-auth-modal");
-      var input = document.getElementById("admin-password-input");
-      var err = document.getElementById("admin-auth-error");
-      if (!modal) return;
-      modal.classList.remove("hidden");
-      if (err) err.classList.add("hidden");
-      if (input) {
-        input.value = "";
-        setTimeout(function () { input.focus(); }, 80);
-      }
-    };
-
-    window.closeAdminAuth = function () {
-      var modal = document.getElementById("admin-auth-modal");
-      if (modal) modal.classList.add("hidden");
-    };
-
-    function openAdminPortal() {
-      var portal = document.getElementById("admin-portal");
-      if (portal) portal.classList.remove("hidden");
-      renderInventory();
-      loadSettingsForm();
-    }
-
-    function applySettings() {
-      document.getElementById("hero-title").textContent = state.settings.heroTitle;
-      document.getElementById("hero-subtitle").textContent = state.settings.heroSubtitle;
-      document.getElementById("footer-whatsapp").textContent = "Phone / WhatsApp: +" + state.settings.whatsapp;
-      if (state.settings.logoDataUrl) {
-        document.getElementById("brand-logo-container").innerHTML =
-          '<img src="' + state.settings.logoDataUrl + '" alt="OVIYAM" class="w-11 h-11 object-contain rounded-full" />';
-      }
-    }
-
-    function renderCategories() {
-      var wrap = document.getElementById("category-filters");
-      wrap.innerHTML = CATEGORIES.map(function (cat) {
-        var active = state.category === cat;
-        return '<button type="button" data-cat="' + cat + '" class="cat-btn whitespace-nowrap px-4 py-2 rounded-full text-xs tracking-wider transition ' + (active ? "bg-rosewood text-blush" : "bg-white/70 text-ink border border-line hover:border-rosewood") + '">' + cat + '</button>';
-      }).join("");
-      wrap.querySelectorAll(".cat-btn").forEach(function (btn) {
-        btn.addEventListener("click", function () {
-          state.category = btn.getAttribute("data-cat");
-          renderCategories();
-          renderProducts();
+      function navigate(page) {
+        state.page = page;
+        document.querySelectorAll(".page-view").forEach(function (v) { v.classList.remove("active"); });
+        var target = document.getElementById("page-" + page);
+        if (target) target.classList.add("active");
+        document.querySelectorAll("[data-nav]").forEach(function (b) {
+          if (b.classList.contains("bnav-item") || b.closest(".desktop-nav")) {
+            b.classList.toggle("active", b.getAttribute("data-nav") === page);
+          }
         });
-      });
-    }
-
-    function renderProducts() {
-      var grid = document.getElementById("product-grid");
-      var q = state.search.trim().toLowerCase();
-      var filtered = state.products.filter(function (p) {
-        var matchCat = state.category === "All" || p.category === state.category;
-        var matchSearch = !q || p.name.toLowerCase().indexOf(q) !== -1 || p.category.toLowerCase().indexOf(q) !== -1;
-        return matchCat && matchSearch;
-      });
-      if (!filtered.length) {
-        grid.innerHTML = '<div class="col-span-full text-center py-16 text-muted text-sm">No pieces found in this collection.</div>';
-        return;
+        document.getElementById("mobile-drawer").classList.remove("open");
+        window.scrollTo(0, 0);
+        if (page === "shop") renderShop();
+        if (page === "wishlist") renderWishlist();
+        if (page === "bag") renderBag();
+        if (page === "checkout") updateCheckout();
+        if (page === "filter") renderFilterPage();
       }
-      grid.innerHTML = filtered.map(function (p) {
-        var cover = (p.images && p.images[0]) || "";
-        var badge = p.images && p.images.length > 1
-          ? '<span class="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-full bg-blush/90 text-[10px] text-rosewood font-medium">' + p.images.length + ' photos</span>'
-          : '';
-        return '<article data-id="' + p.id + '" class="product-card group cursor-pointer space-y-3">' +
-          '<div class="relative aspect-[4/5] rounded-2xl overflow-hidden bg-blushSoft border border-line">' +
-          '<img src="' + cover + '" alt="' + p.name + '" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />' + badge +
-          '</div><div><p class="text-[10px] uppercase tracking-[0.2em] text-muted">' + p.category + '</p>' +
-          '<h3 class="font-serif text-lg sm:text-xl leading-snug group-hover:text-rosewood transition">' + p.name + '</h3>' +
-          '<p class="text-sm font-medium mt-0.5">' + formatINR(p.price) + '</p></div></article>';
-      }).join("");
-      grid.querySelectorAll(".product-card").forEach(function (card) {
-        card.addEventListener("click", function () {
-          openProductModal(card.getAttribute("data-id"));
-        });
-      });
-    }
 
-    function openProductModal(id) {
-      var p = state.products.find(function (x) { return x.id === id; });
-      if (!p) return;
-      state.activeProduct = p;
-      state.activeImgIdx = 0;
-      state.selectedSize = (p.sizes && p.sizes[0]) || "M";
-      document.getElementById("pd-category").textContent = p.category;
-      document.getElementById("pd-name").textContent = p.name;
-      document.getElementById("pd-price").textContent = formatINR(p.price);
-      document.getElementById("pd-desc").textContent = p.description || "";
-      renderGallery();
-      renderSizes();
-      document.getElementById("product-modal").classList.remove("hidden");
-    }
-
-    function renderGallery() {
-      var imgs = (state.activeProduct && state.activeProduct.images) || [];
-      if (!imgs.length) return;
-      document.getElementById("pd-main-img").src = imgs[state.activeImgIdx];
-      document.getElementById("pd-counter").textContent = (state.activeImgIdx + 1) + " / " + imgs.length;
-      var thumbs = document.getElementById("pd-thumbs");
-      thumbs.innerHTML = imgs.map(function (src, i) {
-        return '<button type="button" data-idx="' + i + '" class="shrink-0 w-16 h-20 rounded-xl overflow-hidden border-2 ' + (i === state.activeImgIdx ? "border-rosewood" : "border-transparent opacity-70") + '"><img src="' + src + '" class="w-full h-full object-cover" /></button>';
-      }).join("");
-      thumbs.querySelectorAll("button").forEach(function (b) {
-        b.addEventListener("click", function () {
-          state.activeImgIdx = Number(b.getAttribute("data-idx"));
-          renderGallery();
-        });
-      });
-    }
-
-    function renderSizes() {
-      var wrap = document.getElementById("pd-sizes");
-      var sizes = state.activeProduct.sizes || ["M"];
-      wrap.innerHTML = sizes.map(function (s) {
-        return '<button type="button" data-size="' + s + '" class="px-4 py-2 rounded-full text-xs border transition ' + (state.selectedSize === s ? "bg-rosewood text-blush border-rosewood" : "bg-white text-ink border-line hover:border-rosewood") + '">' + s + '</button>';
-      }).join("");
-      wrap.querySelectorAll("button").forEach(function (b) {
-        b.addEventListener("click", function () {
-          state.selectedSize = b.getAttribute("data-size");
-          renderSizes();
-        });
-      });
-    }
-
-    function renderCart() {
-      var totalCount = state.cart.reduce(function (s, item) { return s + item.qty; }, 0);
-      var subtotal = state.cart.reduce(function (s, item) { return s + item.price * item.qty; }, 0);
-      document.getElementById("cart-count").textContent = totalCount;
-      document.getElementById("cart-subtotal").textContent = formatINR(subtotal);
-      document.getElementById("co-total").textContent = formatINR(subtotal);
-      var list = document.getElementById("cart-items");
-      if (!state.cart.length) {
-        list.innerHTML = '<p class="text-center text-sm text-muted py-12">Your bag is currently empty.</p>';
-        return;
+      function cardHTML(p) {
+        var d = disc(p);
+        var wished = state.wishlist.indexOf(p.id) !== -1;
+        return '<article class="prod-card" data-open-pdp="' + p.id + '">' +
+          '<div class="prod-media">' +
+          '<img loading="lazy" src="' + (p.images[0] || "") + '" alt="' + p.name + '" />' +
+          (d ? '<span class="disc-badge">-' + d + '%</span>' : '') +
+          '<button type="button" class="wish-btn ' + (wished ? "active" : "") + '" data-wish="' + p.id + '" aria-label="Wishlist">' +
+          '<svg width="16" height="16" viewBox="0 0 24 24" fill="' + (wished ? "currentColor" : "none") + '" stroke="currentColor" stroke-width="1.8"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>' +
+          '</button></div>' +
+          '<p class="prod-cat">' + p.category + '</p>' +
+          '<h3 class="prod-name">' + p.name + '</h3>' +
+          '<div class="prod-price-row"><span>' + inr(p.price) + '</span>' + (d ? '<span class="prod-mrp">' + inr(p.mrp) + '</span>' : '') + '</div>' +
+          '</article>';
       }
-      list.innerHTML = state.cart.map(function (item, i) {
-        return '<div class="flex gap-3 p-3 rounded-2xl bg-white border border-line">' +
-          '<img src="' + item.image + '" class="w-16 h-20 rounded-xl object-cover" />' +
-          '<div class="flex-1 min-w-0"><h4 class="font-serif text-lg leading-tight truncate">' + item.name + '</h4>' +
-          '<p class="text-[11px] text-muted">Size: ' + item.size + '</p>' +
-          '<p class="text-sm font-medium mt-1">' + formatINR(item.price) + ' × ' + item.qty + '</p></div>' +
-          '<button type="button" data-rm="' + i + '" class="text-muted hover:text-rosewood text-lg px-1 self-start">×</button></div>';
-      }).join("");
-      list.querySelectorAll("[data-rm]").forEach(function (b) {
-        b.addEventListener("click", function () {
-          state.cart.splice(Number(b.getAttribute("data-rm")), 1);
-          saveState();
-          renderCart();
+
+      function bindProductCards(root) {
+        root.querySelectorAll("[data-open-pdp]").forEach(function (el) {
+          el.addEventListener("click", function (e) {
+            if (e.target.closest("[data-wish]")) return;
+            openPDP(el.getAttribute("data-open-pdp"));
+          });
         });
-      });
-    }
-
-    function renderPendingPhotos() {
-      document.getElementById("ap-photo-count").textContent = state.pendingPhotos.length + " / " + MAX_PHOTOS;
-      var grid = document.getElementById("ap-preview-grid");
-      grid.innerHTML = state.pendingPhotos.map(function (src, i) {
-        return '<div class="relative group aspect-[4/5] rounded-xl overflow-hidden border border-line bg-white">' +
-          '<img src="' + src + '" class="w-full h-full object-cover" />' +
-          (i === 0 ? '<span class="absolute top-1.5 left-1.5 px-2 py-0.5 rounded-full bg-rosewood text-blush text-[10px]">Cover</span>' : '<button type="button" data-cover="' + i + '" class="hidden group-hover:block absolute top-1.5 left-1.5 px-2 py-0.5 rounded-full bg-ink/75 text-blush text-[10px]">Set Cover</button>') +
-          '<button type="button" data-del="' + i + '" class="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-white/90 text-ink text-xs flex items-center justify-center shadow">×</button></div>';
-      }).join("");
-      grid.querySelectorAll("[data-del]").forEach(function (b) {
-        b.addEventListener("click", function () {
-          state.pendingPhotos.splice(Number(b.getAttribute("data-del")), 1);
-          renderPendingPhotos();
+        root.querySelectorAll("[data-wish]").forEach(function (btn) {
+          btn.addEventListener("click", function (e) {
+            e.stopPropagation();
+            var id = btn.getAttribute("data-wish");
+            var idx = state.wishlist.indexOf(id);
+            if (idx === -1) { state.wishlist.push(id); toast("Added to Wishlist"); }
+            else { state.wishlist.splice(idx, 1); toast("Removed from Wishlist"); }
+            save(); updateBadges();
+            renderHome();
+            if (state.page === "shop") renderShop();
+            if (state.page === "wishlist") renderWishlist();
+          });
         });
-      });
-      grid.querySelectorAll("[data-cover]").forEach(function (b) {
-        b.addEventListener("click", function () {
-          var idx = Number(b.getAttribute("data-cover"));
-          var chosen = state.pendingPhotos.splice(idx, 1)[0];
-          state.pendingPhotos.unshift(chosen);
-          renderPendingPhotos();
-        });
-      });
-    }
-
-    function renderInventory() {
-      var list = document.getElementById("inventory-list");
-      list.innerHTML = state.products.map(function (p) {
-        return '<div class="p-3 rounded-2xl bg-white border border-line flex gap-3 items-center">' +
-          '<img src="' + ((p.images && p.images[0]) || "") + '" class="w-16 h-20 rounded-xl object-cover" />' +
-          '<div class="flex-1 min-w-0"><h4 class="font-serif text-lg truncate">' + p.name + '</h4>' +
-          '<p class="text-xs text-muted">' + p.category + ' · ' + formatINR(p.price) + '</p>' +
-          '<span class="inline-block mt-1 px-2 py-0.5 rounded-full bg-blushSoft text-rosewood text-[10px]">' + ((p.images || []).length) + ' photos</span></div>' +
-          '<button type="button" data-del-prod="' + p.id + '" class="text-xs text-red-600 hover:underline px-2">Delete</button></div>';
-      }).join("");
-      list.querySelectorAll("[data-del-prod]").forEach(function (b) {
-        b.addEventListener("click", function () {
-          var delId = b.getAttribute("data-del-prod");
-          state.products = state.products.filter(function (x) { return x.id !== delId; });
-          saveState();
-          renderInventory();
-          renderProducts();
-        });
-      });
-    }
-
-    function getCodAdvance(subtotal) {
-      var adv = Number(state.settings.codAdvance) || 100;
-      if (subtotal > 0 && adv > subtotal) return subtotal;
-      return adv;
-    }
-
-    function updateCheckoutSummary() {
-      var subtotal = state.cart.reduce(function (s, item) { return s + item.price * item.qty; }, 0);
-      var methodEl = document.querySelector('input[name="paymethod"]:checked');
-      var isCod = methodEl && methodEl.value === "partial_cod";
-      var adv = getCodAdvance(subtotal);
-      var bal = Math.max(0, subtotal - adv);
-
-      var advLabel = document.getElementById("cod-adv-label");
-      if (advLabel) advLabel.textContent = formatINR(adv);
-
-      document.getElementById("co-total").textContent = formatINR(subtotal);
-      document.getElementById("co-advance").textContent = formatINR(adv);
-      document.getElementById("co-balance").textContent = formatINR(bal);
-
-      document.getElementById("co-adv-row").classList.toggle("hidden", !isCod);
-      document.getElementById("co-bal-row").classList.toggle("hidden", !isCod);
-
-      document.getElementById("pm-label-full").classList.toggle("border-rosewood", !isCod);
-      document.getElementById("pm-label-full").classList.toggle("border-line", isCod);
-      document.getElementById("pm-label-cod").classList.toggle("border-rosewood", isCod);
-      document.getElementById("pm-label-cod").classList.toggle("border-line", !isCod);
-
-      var submitBtn = document.getElementById("co-submit-btn");
-      if (submitBtn) {
-        submitBtn.textContent = isCod
-          ? "Pay " + formatINR(adv) + " Advance & Confirm COD"
-          : "Pay " + formatINR(subtotal) + " Now via Razorpay";
       }
-    }
 
-    function loadSettingsForm() {
-      document.getElementById("set-rzp-key").value = state.settings.razorpayKeyId || RAZORPAY_KEY_ID;
-      document.getElementById("set-cod-advance").value = state.settings.codAdvance || 100;
-      document.getElementById("set-wa").value = state.settings.whatsapp;
-      document.getElementById("set-upi").value = state.settings.upi;
-      document.getElementById("set-hero-title").value = state.settings.heroTitle;
-      document.getElementById("set-hero-sub").value = state.settings.heroSubtitle;
-    }
-
-    function compressImage(file, maxWidth, quality) {
-      maxWidth = maxWidth || 700;
-      quality = quality || 0.65;
-      return new Promise(function (resolve) {
-        var reader = new FileReader();
-        reader.onload = function (ev) {
-          var img = new Image();
-          img.onload = function () {
-            var canvas = document.createElement("canvas");
-            var w = img.width;
-            var h = img.height;
-            if (w > maxWidth) {
-              h = Math.round((h * maxWidth) / w);
-              w = maxWidth;
-            }
-            canvas.width = w;
-            canvas.height = h;
-            var ctx = canvas.getContext("2d");
-            ctx.drawImage(img, 0, 0, w, h);
-            resolve(canvas.toDataURL("image/jpeg", quality));
-          };
-          img.onerror = function () {
-            resolve(ev.target.result);
-          };
-          img.src = ev.target.result;
-        };
-        reader.readAsDataURL(file);
-      });
-    }
-
-    if ("scrollRestoration" in history) {
-      history.scrollRestoration = "manual";
-    }
-    window.addEventListener("load", function () {
-      if (!window.location.hash || window.location.hash === "#top") {
-        window.scrollTo({ top: 0, behavior: "instant" });
-      }
-    });
-    document.addEventListener("DOMContentLoaded", function () {
-      applySettings();
-      renderCategories();
-      renderProducts();
-      renderCart();
-
-      // Policy modal listeners
-      document.querySelectorAll(".policy-btn").forEach(function (btn) {
-        btn.addEventListener("click", function () {
-          var key = btn.getAttribute("data-policy");
-          var item = POLICIES[key];
-          if (!item) return;
-          document.getElementById("policy-title").textContent = item.title;
-          document.getElementById("policy-body").innerHTML = item.body;
-          document.getElementById("policy-modal").classList.remove("hidden");
+      function renderHome() {
+        document.getElementById("home-categories").innerHTML = CATEGORIES.map(function (c) {
+          return '<button type="button" class="cat-card" data-cat-jump="' + c.name + '"><div class="cat-img"><img loading="lazy" src="' + c.img + '" alt="' + c.name + '" /></div><div class="cat-name">' + c.name + '</div></button>';
+        }).join("");
+        document.querySelectorAll("[data-cat-jump]").forEach(function (b) {
+          b.addEventListener("click", function () {
+            state.filterCat = b.getAttribute("data-cat-jump");
+            navigate("shop");
+          });
         });
-      });
-      document.getElementById("policy-close-btn").addEventListener("click", function () {
-        document.getElementById("policy-modal").classList.add("hidden");
-      });
 
-      document.getElementById("footer-secret-lock-btn").addEventListener("click", window.openAdminAuth);
-      document.getElementById("admin-auth-cancel").addEventListener("click", window.closeAdminAuth);
-
-      var clicks = 0;
-      var clickTimer;
-      document.getElementById("copyright-trigger").addEventListener("click", function () {
-        clicks++;
-        clearTimeout(clickTimer);
-        if (clicks >= 3) {
-          clicks = 0;
-          window.openAdminAuth();
-        } else {
-          clickTimer = setTimeout(function () { clicks = 0; }, 1200);
-        }
-      });
-
-      document.addEventListener("keydown", function (e) {
-        if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === "a") {
-          e.preventDefault();
-          window.openAdminAuth();
-        }
-      });
-
-      if (window.location.hash === "#admin") window.openAdminAuth();
-
-      var pwInput = document.getElementById("admin-password-input");
-      function tryUnlock() {
-        if (pwInput.value.trim() === ADMIN_PASSWORD) {
-          window.closeAdminAuth();
-          openAdminPortal();
-        } else {
-          var err = document.getElementById("admin-auth-error");
-          var card = document.getElementById("admin-auth-card");
-          err.classList.remove("hidden");
-          card.classList.remove("shake");
-          void card.offsetWidth;
-          card.classList.add("shake");
-        }
+        var tr = state.products.filter(function (p) { return p.tag === "trending"; }).slice(0, 4);
+        var bs = state.products.filter(function (p) { return p.tag === "bestseller"; }).slice(0, 4);
+        var ft = state.products.slice(0, 4);
+        var te = document.getElementById("home-trending");
+        var be = document.getElementById("home-bestsellers");
+        var fe = document.getElementById("home-featured");
+        te.innerHTML = (tr.length ? tr : state.products.slice(0, 4)).map(cardHTML).join("");
+        be.innerHTML = (bs.length ? bs : state.products.slice(0, 4)).map(cardHTML).join("");
+        fe.innerHTML = ft.map(cardHTML).join("");
+        bindProductCards(te); bindProductCards(be); bindProductCards(fe);
       }
-      document.getElementById("admin-auth-submit").addEventListener("click", tryUnlock);
-      pwInput.addEventListener("keydown", function (e) { if (e.key === "Enter") tryUnlock(); });
-      document.getElementById("toggle-pw-btn").addEventListener("click", function (e) {
-        var isPw = pwInput.type === "password";
-        pwInput.type = isPw ? "text" : "password";
-        e.target.textContent = isPw ? "Hide" : "Show";
-      });
-      document.getElementById("admin-logout-btn").addEventListener("click", function () {
-        document.getElementById("admin-portal").classList.add("hidden");
-      });
 
-      document.getElementById("search-toggle-btn").addEventListener("click", function () {
-        document.getElementById("search-bar").classList.toggle("hidden");
-        document.getElementById("search-input").focus();
-      });
-      document.getElementById("search-close-btn").addEventListener("click", function () {
-        document.getElementById("search-bar").classList.add("hidden");
-      });
-      document.getElementById("search-input").addEventListener("input", function (e) {
-        state.search = e.target.value;
-        renderProducts();
-      });
+      function renderShop() {
+        var cats = ["All"].concat(CATEGORIES.map(function (c) { return c.name; }));
+        var chips = document.getElementById("shop-cat-chips");
+        chips.innerHTML = cats.map(function (c) {
+          return '<button type="button" class="chip ' + (state.filterCat === c ? "active" : "") + '" data-sc="' + c + '">' + c + '</button>';
+        }).join("");
+        chips.querySelectorAll("[data-sc]").forEach(function (b) {
+          b.addEventListener("click", function () { state.filterCat = b.getAttribute("data-sc"); renderShop(); });
+        });
 
-      document.getElementById("pd-close-btn").addEventListener("click", function () {
-        document.getElementById("product-modal").classList.add("hidden");
-      });
-      document.getElementById("pd-prev-btn").addEventListener("click", function () {
-        var len = state.activeProduct.images.length;
-        state.activeImgIdx = (state.activeImgIdx - 1 + len) % len;
-        renderGallery();
-      });
-      document.getElementById("pd-next-btn").addEventListener("click", function () {
-        var len = state.activeProduct.images.length;
-        state.activeImgIdx = (state.activeImgIdx + 1) % len;
-        renderGallery();
-      });
-      document.getElementById("pd-add-btn").addEventListener("click", function () {
+        var list = state.products.filter(function (p) {
+          var mc = state.filterCat === "All" || p.category === state.filterCat;
+          var ms = !state.filterSize || (p.sizes && p.sizes.indexOf(state.filterSize) !== -1);
+          var mp = p.price <= state.filterMaxPrice;
+          return mc && ms && mp;
+        });
+        if (state.sortBy === "price_asc") list.sort(function (a, b) { return a.price - b.price; });
+        if (state.sortBy === "price_desc") list.sort(function (a, b) { return b.price - a.price; });
+
+        document.getElementById("shop-heading").textContent = state.filterCat === "All" ? "All Pieces" : state.filterCat;
+        document.getElementById("shop-count").textContent = list.length + " products";
+        document.getElementById("shop-sort-quick").value = state.sortBy;
+        var grid = document.getElementById("shop-grid");
+        grid.innerHTML = list.map(cardHTML).join("");
+        bindProductCards(grid);
+      }
+
+      function openPDP(id) {
+        var p = state.products.find(function (x) { return x.id === id; });
+        if (!p) return;
+        state.activeProduct = p;
+        state.pdpImgIdx = 0;
+        state.pdpSize = (p.sizes && p.sizes[0]) || "M";
+        state.pdpColor = (p.colors && p.colors[0]) || "#963D43";
+        renderPDP();
+        navigate("pdp");
+      }
+
+      function renderPDP() {
         var p = state.activeProduct;
-        var existing = state.cart.find(function (x) { return x.id === p.id && x.size === state.selectedSize; });
-        if (existing) existing.qty += 1;
-        else state.cart.push({ id: p.id, name: p.name, price: p.price, size: state.selectedSize, qty: 1, image: p.images[0] });
-        saveState();
-        renderCart();
-        document.getElementById("product-modal").classList.add("hidden");
-        document.getElementById("cart-drawer").classList.remove("hidden");
-      });
+        var d = disc(p);
+        var c = document.getElementById("pdp-container");
+        c.innerHTML = '<div class="pdp-layout">' +
+          '<div>' +
+          '<img id="pdp-hero-img" class="pdp-main-img" src="' + (p.images[state.pdpImgIdx] || "") + '" alt="' + p.name + '" />' +
+          (p.images.length > 1 ? '<div class="pdp-thumbs">' + p.images.map(function (im, i) { return '<button type="button" class="pdp-thumb ' + (i === state.pdpImgIdx ? "active" : "") + '" data-pi="' + i + '"><img src="' + im + '" style="width:100%;height:100%;object-fit:cover"/></button>'; }).join("") + '</div>' : '') +
+          '</div>' +
+          '<div style="display:flex;flex-direction:column;gap:16px">' +
+          '<div><p class="section-kicker">' + p.category + '</p><h1 class="section-title" style="margin-bottom:6px">' + p.name + '</h1>' +
+          '<div class="prod-price-row" style="font-size:18px"><span>' + inr(p.price) + '</span>' + (d ? '<span class="prod-mrp" style="font-size:14px">' + inr(p.mrp) + '</span><span style="font-size:12px;color:var(--burgundy)">(' + d + '% OFF)</span>' : '') + '</div></div>' +
+          '<div><p class="section-kicker" style="margin-bottom:8px">Colour</p><div class="swatch-row">' + (p.colors || ["#963D43"]).map(function (col) { return '<button type="button" class="swatch ' + (col === state.pdpColor ? "active" : "") + '" data-col="' + col + '"><span style="background:' + col + '"></span></button>'; }).join("") + '</div></div>' +
+          '<div><p class="section-kicker" style="margin-bottom:8px">Size</p><div class="size-row">' + (p.sizes || ["S", "M", "L", "XL"]).map(function (s) { return '<button type="button" class="size-btn ' + (s === state.pdpSize ? "active" : "") + '" data-sz="' + s + '">' + s + '</button>'; }).join("") + '</div></div>' +
+          '<div style="display:flex;flex-direction:column;gap:10px;padding-top:6px">' +
+          '<button id="pdp-add-btn" class="btn btn-primary btn-block">Add to Bag</button>' +
+          '<button id="pdp-buy-btn" class="btn btn-outline btn-block">Buy Now</button>' +
+          '</div>' +
+          '<div>' +
+          '<div class="accordion-item open"><button type="button" class="accordion-btn">Description &amp; Fabric <span>−</span></button><div class="accordion-content"><p>' + (p.desc || "") + '</p><p style="margin-top:6px"><strong>Fabric:</strong> ' + (p.fabric || "Natural Blend") + '</p></div></div>' +
+          '<div class="accordion-item"><button type="button" class="accordion-btn">Shipping &amp; 3-Day Returns <span>+</span></button><div class="accordion-content"><p>Dispatched in 2–3 business days. Free shipping above ₹2,999. 3-day return &amp; exchange available. Cash on Delivery available with ₹100 advance.</p></div></div>' +
+          '</div></div></div>';
 
-      document.getElementById("cart-open-btn").addEventListener("click", function () {
-        document.getElementById("cart-drawer").classList.remove("hidden");
-      });
-      document.getElementById("cart-close-btn").addEventListener("click", function () {
-        document.getElementById("cart-drawer").classList.add("hidden");
-      });
-      document.getElementById("checkout-open-btn").addEventListener("click", function () {
-        if (!state.cart.length) return;
-        document.getElementById("cart-drawer").classList.add("hidden");
-        updateCheckoutSummary();
-        document.getElementById("checkout-modal").classList.remove("hidden");
-      });
-      document.querySelectorAll('input[name="paymethod"]').forEach(function (r) {
-        r.addEventListener("change", updateCheckoutSummary);
-      });
-      document.getElementById("checkout-close-btn").addEventListener("click", function () {
-        document.getElementById("checkout-modal").classList.add("hidden");
-      });
+        c.querySelectorAll("[data-pi]").forEach(function (b) { b.addEventListener("click", function () { state.pdpImgIdx = Number(b.getAttribute("data-pi")); renderPDP(); }); });
+        c.querySelectorAll("[data-col]").forEach(function (b) { b.addEventListener("click", function () { state.pdpColor = b.getAttribute("data-col"); renderPDP(); }); });
+        c.querySelectorAll("[data-sz]").forEach(function (b) { b.addEventListener("click", function () { state.pdpSize = b.getAttribute("data-sz"); renderPDP(); }); });
+        c.querySelectorAll(".accordion-btn").forEach(function (b) { b.addEventListener("click", function () { b.parentElement.classList.toggle("open"); }); });
 
-      // Razorpay Checkout Popup -> WhatsApp Order Confirmation
-      document.getElementById("checkout-form").addEventListener("submit", function (e) {
-        e.preventDefault();
-        var name = document.getElementById("co-name").value.trim();
-        var phone = document.getElementById("co-phone").value.trim();
-        var address = document.getElementById("co-address").value.trim();
-        var subtotal = state.cart.reduce(function (s, item) { return s + item.price * item.qty; }, 0);
-        var itemsText = state.cart.map(function (i) {
-          return "• " + i.name + " (" + i.size + ") x" + i.qty + " — " + formatINR(i.price * i.qty);
-        }).join("\n");
+        function addCurrent() {
+          var ex = state.bag.find(function (i) { return i.id === p.id && i.size === state.pdpSize; });
+          if (ex) ex.qty += 1;
+          else state.bag.push({ id: p.id, name: p.name, price: p.price, size: state.pdpSize, color: state.pdpColor, qty: 1, img: p.images[0] });
+          save(); updateBadges();
+        }
+        document.getElementById("pdp-add-btn").addEventListener("click", function () { addCurrent(); toast("Added to Bag"); });
+        document.getElementById("pdp-buy-btn").addEventListener("click", function () { addCurrent(); navigate("checkout"); });
 
-        var rzpKey = state.settings.razorpayKeyId || RAZORPAY_KEY_ID;
-        if (typeof Razorpay === "undefined") {
-          alert("Payment gateway is loading. Please check your internet connection and try again.");
+        var rel = document.getElementById("pdp-related");
+        rel.innerHTML = state.products.filter(function (x) { return x.id !== p.id; }).slice(0, 4).map(cardHTML).join("");
+        bindProductCards(rel);
+      }
+
+      function renderFilterPage() {
+        var cats = ["All"].concat(CATEGORIES.map(function (c) { return c.name; }));
+        var fc = document.getElementById("f-cats");
+        fc.innerHTML = cats.map(function (c) { return '<button type="button" class="chip ' + (state.filterCat === c ? "active" : "") + '" data-fc="' + c + '">' + c + '</button>'; }).join("");
+        fc.querySelectorAll("[data-fc]").forEach(function (b) { b.addEventListener("click", function () { state.filterCat = b.getAttribute("data-fc"); renderFilterPage(); }); });
+
+        var sizes = ["XS", "S", "M", "L", "XL", "XXL"];
+        var fs = document.getElementById("f-sizes");
+        fs.innerHTML = sizes.map(function (s) { return '<button type="button" class="size-btn ' + (state.filterSize === s ? "active" : "") + '" data-fs="' + s + '">' + s + '</button>'; }).join("");
+        fs.querySelectorAll("[data-fs]").forEach(function (b) {
+          b.addEventListener("click", function () {
+            var v = b.getAttribute("data-fs");
+            state.filterSize = state.filterSize === v ? "" : v;
+            renderFilterPage();
+          });
+        });
+
+        document.getElementById("f-sort").value = state.sortBy;
+        document.getElementById("f-price").value = state.filterMaxPrice;
+        document.getElementById("f-price-label").textContent = inr(state.filterMaxPrice);
+      }
+
+      function renderWishlist() {
+        var items = state.products.filter(function (p) { return state.wishlist.indexOf(p.id) !== -1; });
+        var g = document.getElementById("wishlist-grid");
+        var e = document.getElementById("wishlist-empty");
+        if (!items.length) { g.innerHTML = ""; e.style.display = "block"; return; }
+        e.style.display = "none";
+        g.innerHTML = items.map(cardHTML).join("");
+        bindProductCards(g);
+      }
+
+      function renderBag() {
+        var wrap = document.getElementById("bag-content");
+        if (!state.bag.length) {
+          wrap.innerHTML = '<div style="text-align:center;padding:56px 16px"><p class="serif" style="font-size:28px;margin-bottom:8px">Your bag is empty</p><p class="muted" style="font-size:14px;margin-bottom:20px">Discover timeless pieces crafted by A.S Studio.</p><button class="btn btn-primary" data-nav-go="shop">Continue Shopping</button></div>';
+          wrap.querySelector("[data-nav-go]").addEventListener("click", function () { navigate("shop"); });
           return;
         }
+        var sub = state.bag.reduce(function (s, i) { return s + i.price * i.qty; }, 0);
+        var ship = sub >= 2999 ? 0 : 100;
+        wrap.innerHTML = '<div style="display:flex;flex-direction:column;gap:12px;margin-bottom:20px">' +
+          state.bag.map(function (i, idx) {
+            return '<div class="card-box" style="display:flex;gap:12px;padding:12px">' +
+              '<img src="' + i.img + '" style="width:76px;height:95px;object-fit:cover;border-radius:8px;border:1px solid var(--border)" />' +
+              '<div style="flex:1;min-width:0">' +
+              '<p class="serif" style="font-size:18px;line-height:1.2">' + i.name + '</p>' +
+              '<p class="muted" style="font-size:12px;margin:2px 0 6px">Size: ' + i.size + '</p>' +
+              '<p style="font-size:14px;font-weight:600;margin-bottom:8px">' + inr(i.price) + '</p>' +
+              '<div style="display:flex;align-items:center;gap:10px">' +
+              '<button type="button" class="size-btn" style="min-width:34px;height:34px" data-qminus="' + idx + '">−</button>' +
+              '<span style="font-size:13px;font-weight:600">' + i.qty + '</span>' +
+              '<button type="button" class="size-btn" style="min-width:34px;height:34px" data-qplus="' + idx + '">+</button>' +
+              '<button type="button" class="muted" style="margin-left:auto;font-size:12px;text-decoration:underline" data-rm="' + idx + '">Remove</button>' +
+              '</div></div></div>';
+          }).join("") + '</div>' +
+          '<div class="card-box">' +
+          '<div class="summary-row"><span>Subtotal</span><span>' + inr(sub) + '</span></div>' +
+          '<div class="summary-row"><span>Shipping</span><span>' + (ship === 0 ? "Free" : inr(ship)) + '</span></div>' +
+          '<div class="summary-row summary-total"><span>Total</span><span>' + inr(sub) + '</span></div>' +
+          '<button id="bag-checkout-btn" class="btn btn-primary btn-block" style="margin-top:14px">Proceed to Checkout</button>' +
+          '</div>';
 
-        var methodEl = document.querySelector('input[name="paymethod"]:checked');
-        var isCod = methodEl && methodEl.value === "partial_cod";
-        var adv = getCodAdvance(subtotal);
-        var payNowAmount = isCod ? adv : subtotal;
-        var balanceAmount = isCod ? Math.max(0, subtotal - adv) : 0;
+        wrap.querySelectorAll("[data-qminus]").forEach(function (b) {
+          b.addEventListener("click", function () { var idx = Number(b.getAttribute("data-qminus")); if (state.bag[idx].qty > 1) state.bag[idx].qty--; else state.bag.splice(idx, 1); save(); updateBadges(); renderBag(); });
+        });
+        wrap.querySelectorAll("[data-qplus]").forEach(function (b) {
+          b.addEventListener("click", function () { state.bag[Number(b.getAttribute("data-qplus"))].qty++; save(); updateBadges(); renderBag(); });
+        });
+        wrap.querySelectorAll("[data-rm]").forEach(function (b) {
+          b.addEventListener("click", function () { state.bag.splice(Number(b.getAttribute("data-rm")), 1); save(); updateBadges(); renderBag(); });
+        });
+        document.getElementById("bag-checkout-btn").addEventListener("click", function () { navigate("checkout"); });
+      }
 
-        var options = {
-          key: rzpKey,
-          amount: Math.round(payNowAmount * 100),
+      function updateCheckout() {
+        var sub = state.bag.reduce(function (s, i) { return s + i.price * i.qty; }, 0);
+        var method = (document.querySelector('input[name="paymethod"]:checked') || {}).value || "full";
+        var isCod = method === "partial_cod";
+        var adv = Math.min(sub, Number(state.settings.codAdvance) || 100);
+        var bal = Math.max(0, sub - adv);
+
+        document.getElementById("cod-adv-lbl").textContent = inr(adv);
+        document.getElementById("co-total").textContent = inr(sub);
+        document.getElementById("co-adv").textContent = inr(adv);
+        document.getElementById("co-bal").textContent = inr(bal);
+        document.getElementById("co-adv-row").style.display = isCod ? "flex" : "none";
+        document.getElementById("co-bal-row").style.display = isCod ? "flex" : "none";
+        document.getElementById("pm-lbl-full").style.borderColor = isCod ? "var(--border)" : "var(--burgundy)";
+        document.getElementById("pm-lbl-cod").style.borderColor = isCod ? "var(--burgundy)" : "var(--border)";
+        document.getElementById("co-submit-btn").textContent = isCod ? "Pay " + inr(adv) + " Advance & Confirm COD" : "Pay " + inr(sub) + " via Razorpay";
+      }
+
+      // Wire Global Navigation
+      document.addEventListener("click", function (e) {
+        var navBtn = e.target.closest("[data-nav]");
+        if (navBtn) { navigate(navBtn.getAttribute("data-nav")); return; }
+        var polBtn = e.target.closest("[data-policy]");
+        if (polBtn) {
+          var p = POLICIES[polBtn.getAttribute("data-policy")];
+          if (p) {
+            document.getElementById("policy-title").textContent = p.title;
+            document.getElementById("policy-body").innerHTML = p.body;
+            document.getElementById("policy-modal").classList.add("open");
+          }
+        }
+      });
+
+      document.getElementById("menu-open-btn").addEventListener("click", function () { document.getElementById("mobile-drawer").classList.add("open"); });
+      document.getElementById("drawer-close-btn").addEventListener("click", function () { document.getElementById("mobile-drawer").classList.remove("open"); });
+      document.getElementById("policy-close-btn").addEventListener("click", function () { document.getElementById("policy-modal").classList.remove("open"); });
+      document.getElementById("shop-sort-quick").addEventListener("change", function (e) { state.sortBy = e.target.value; renderShop(); });
+
+      document.getElementById("f-price").addEventListener("input", function (e) {
+        state.filterMaxPrice = Number(e.target.value);
+        document.getElementById("f-price-label").textContent = inr(state.filterMaxPrice);
+      });
+      document.getElementById("f-apply-btn").addEventListener("click", function () {
+        state.sortBy = document.getElementById("f-sort").value;
+        navigate("shop");
+      });
+      document.getElementById("filter-reset-btn").addEventListener("click", function () {
+        state.filterCat = "All"; state.filterSize = ""; state.filterMaxPrice = 10000; state.sortBy = "recommended";
+        renderFilterPage();
+      });
+
+      // Search Page
+      function runSearch(q) {
+        q = (q || "").trim().toLowerCase();
+        var res = document.getElementById("search-results");
+        var emp = document.getElementById("search-empty");
+        var hits = !q ? state.products.slice(0, 4) : state.products.filter(function (p) {
+          return p.name.toLowerCase().indexOf(q) !== -1 || p.category.toLowerCase().indexOf(q) !== -1 || (p.fabric || "").toLowerCase().indexOf(q) !== -1;
+        });
+        if (!hits.length) { res.innerHTML = ""; emp.style.display = "block"; return; }
+        emp.style.display = "none";
+        res.innerHTML = hits.map(cardHTML).join("");
+        bindProductCards(res);
+      }
+      document.getElementById("search-page-input").addEventListener("input", function (e) { runSearch(e.target.value); });
+      document.querySelectorAll("#search-suggestions [data-q]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          var v = b.getAttribute("data-q");
+          document.getElementById("search-page-input").value = v;
+          runSearch(v);
+        });
+      });
+
+      // Checkout
+      document.querySelectorAll('input[name="paymethod"]').forEach(function (r) { r.addEventListener("change", updateCheckout); });
+      document.getElementById("checkout-form").addEventListener("submit", function (e) {
+        e.preventDefault();
+        if (!state.bag.length) return;
+        var name = document.getElementById("co-name").value.trim();
+        var phone = document.getElementById("co-phone").value.trim();
+        var addr = document.getElementById("co-address").value.trim();
+        var sub = state.bag.reduce(function (s, i) { return s + i.price * i.qty; }, 0);
+        var isCod = (document.querySelector('input[name="paymethod"]:checked') || {}).value === "partial_cod";
+        var adv = Math.min(sub, Number(state.settings.codAdvance) || 100);
+        var payNow = isCod ? adv : sub;
+        var bal = isCod ? Math.max(0, sub - adv) : 0;
+        var itemsTxt = state.bag.map(function (i) { return "• " + i.name + " (" + i.size + ") x" + i.qty + " — " + inr(i.price * i.qty); }).join("\n");
+
+        if (typeof Razorpay === "undefined") { toast("Payment gateway loading, please retry."); return; }
+        var rzp = new Razorpay({
+          key: state.settings.rzpKey || DEFAULT_RZP,
+          amount: Math.round(payNow * 100),
           currency: "INR",
           name: "OVIYAM by A.S Studio",
-          description: isCod
-            ? "COD Advance Shipping Charge (Balance " + formatINR(balanceAmount) + " on Delivery)"
-            : "OVIYAM Ladies Fashion (by A.S Studio)",
-          prefill: {
-            name: name,
-            contact: phone
-          },
-          notes: {
-            address: address,
-            payment_type: isCod ? "Partial COD (" + formatINR(adv) + " Advance)" : "Full Online Payment",
-            balance_on_delivery: formatINR(balanceAmount)
-          },
-          theme: {
-            color: "#A84E4E"
-          },
-          handler: function (response) {
-            var paymentLines = isCod
-              ? "*Payment Mode:* Cash on Delivery (Partial Advance)\n" +
-                "*Order Total:* " + formatINR(subtotal) + "\n" +
-                "*Advance Paid Online:* " + formatINR(payNowAmount) + "\n" +
-                "*Balance to Pay on Delivery:* " + formatINR(balanceAmount) + "\n"
-              : "*Payment Mode:* Full Online Payment\n" +
-                "*Total Paid:* " + formatINR(subtotal) + "\n";
-
-            var msg = (isCod ? "*New COD (Advance Paid) OVIYAM Order*\n\n" : "*New PAID OVIYAM Order*\n\n") +
-              itemsText + "\n\n" +
-              paymentLines +
-              "*Razorpay Payment ID:* " + response.razorpay_payment_id + "\n\n" +
-              "*Customer:* " + name + "\n" +
-              "*Phone:* " + phone + "\n" +
-              "*Address:* " + address;
-            var url = "https://wa.me/" + state.settings.whatsapp.replace(/\D/g, "") + "?text=" + encodeURIComponent(msg);
-            state.cart = [];
-            saveState();
-            renderCart();
-            document.getElementById("checkout-modal").classList.add("hidden");
-            window.open(url, "_blank");
+          description: isCod ? "COD Advance (Balance " + inr(bal) + " on Delivery)" : "OVIYAM Ladies Fashion",
+          prefill: { name: name, contact: phone },
+          notes: { address: addr, mode: isCod ? "Partial COD" : "Full Online" },
+          theme: { color: "#963D43" },
+          handler: function (resp) {
+            var orderId = "OVY-" + Math.floor(100000 + Math.random() * 900000);
+            var msg = (isCod ? "*New COD (Advance Paid) Order*" : "*New PAID Order*") + "\nOrder ID: " + orderId + "\n\n" + itemsTxt + "\n\n" +
+              (isCod ? "*Advance Paid:* " + inr(payNow) + "\n*Balance on Delivery:* " + inr(bal) : "*Total Paid:* " + inr(sub)) +
+              "\n*Payment ID:* " + resp.razorpay_payment_id + "\n\n*Customer:* " + name + "\n*Phone:* " + phone + "\n*Address:* " + addr;
+            var waUrl = "https://wa.me/" + (state.settings.whatsapp || "917306314164").replace(/\D/g, "") + "?text=" + encodeURIComponent(msg);
+            document.getElementById("success-order-id").textContent = "Order ID: " + orderId;
+            document.getElementById("success-wa-link").href = waUrl;
+            state.bag = []; save(); updateBadges();
+            navigate("success");
           }
-        };
-
-        var rzp = new Razorpay(options);
+        });
         rzp.open();
       });
 
-      document.querySelectorAll(".admin-tab").forEach(function (tab) {
-        tab.addEventListener("click", function () {
-          document.querySelectorAll(".admin-tab").forEach(function (t) {
-            t.classList.remove("border-rosewood", "text-rosewood", "font-semibold");
-            t.classList.add("border-transparent", "text-muted");
-          });
-          tab.classList.add("border-rosewood", "text-rosewood", "font-semibold");
-          tab.classList.remove("border-transparent", "text-muted");
-          document.querySelectorAll(".admin-panel").forEach(function (p) { p.classList.add("hidden"); });
-          document.getElementById("tab-" + tab.getAttribute("data-tab")).classList.remove("hidden");
-        });
+      document.getElementById("newsletter-form").addEventListener("submit", function (e) {
+        e.preventDefault(); e.target.reset(); toast("Welcome to the OVIYAM Atelier List.");
       });
 
-      document.getElementById("ap-files").addEventListener("change", function (e) {
-        var files = Array.prototype.slice.call(e.target.files || []);
-        var idx = 0;
-        function processNext() {
-          if (idx >= files.length || state.pendingPhotos.length >= MAX_PHOTOS) {
-            e.target.value = "";
-            return;
-          }
-          compressImage(files[idx], 700, 0.65).then(function (compressed) {
-            state.pendingPhotos.push(compressed);
-            renderPendingPhotos();
-            idx++;
-            processNext();
-          });
-        }
-        processNext();
+      // Admin Auth & Portal
+      function openAdminAuth() { document.getElementById("admin-auth-modal").classList.add("open"); document.getElementById("admin-pw-err").style.display = "none"; document.getElementById("admin-pw-input").value = ""; }
+      document.getElementById("footer-lock-btn").addEventListener("click", openAdminAuth);
+      document.getElementById("acct-admin-btn").addEventListener("click", openAdminAuth);
+      document.getElementById("admin-auth-cancel").addEventListener("click", function () { document.getElementById("admin-auth-modal").classList.remove("open"); });
+      document.getElementById("admin-auth-submit").addEventListener("click", function () {
+        if (document.getElementById("admin-pw-input").value.trim() === ADMIN_PW) {
+          document.getElementById("admin-auth-modal").classList.remove("open");
+          document.getElementById("set-rzp").value = state.settings.rzpKey || DEFAULT_RZP;
+          document.getElementById("set-cod").value = state.settings.codAdvance || 100;
+          document.getElementById("set-wa").value = state.settings.whatsapp || "917306314164";
+          document.getElementById("admin-portal-modal").classList.add("open");
+        } else { document.getElementById("admin-pw-err").style.display = "block"; }
       });
-
-      document.getElementById("ap-add-url-btn").addEventListener("click", function () {
-        var urlEl = document.getElementById("ap-url-input");
-        var val = urlEl.value.trim();
-        if (!val || state.pendingPhotos.length >= MAX_PHOTOS) return;
-        state.pendingPhotos.push(val);
-        urlEl.value = "";
-        renderPendingPhotos();
+      document.getElementById("admin-portal-close").addEventListener("click", function () { document.getElementById("admin-portal-modal").classList.remove("open"); });
+      document.getElementById("save-set-btn").addEventListener("click", function () {
+        state.settings.rzpKey = document.getElementById("set-rzp").value.trim() || DEFAULT_RZP;
+        state.settings.codAdvance = Math.max(1, Number(document.getElementById("set-cod").value) || 100);
+        state.settings.whatsapp = document.getElementById("set-wa").value.trim().replace(/\D/g, "") || "917306314164";
+        save(); toast("Settings saved.");
       });
-
-      document.getElementById("add-product-form").addEventListener("submit", function (e) {
+      document.getElementById("admin-add-form").addEventListener("submit", function (e) {
         e.preventDefault();
-        if (!state.pendingPhotos.length) {
-          alert("Please add at least 1 product photo.");
-          return;
+        var file = document.getElementById("ap-img-file").files[0];
+        var urlVal = document.getElementById("ap-img-url").value.trim();
+        function pushProd(imgSrc) {
+          state.products.unshift({
+            id: "ov-" + Date.now(),
+            name: document.getElementById("ap-name").value.trim(),
+            price: Number(document.getElementById("ap-price").value),
+            mrp: Number(document.getElementById("ap-mrp").value) || 0,
+            category: document.getElementById("ap-cat").value,
+            tag: "trending",
+            colors: ["#963D43", "#FFF4ED"],
+            sizes: ["XS", "S", "M", "L", "XL"],
+            fabric: "Handpicked Studio Fabric",
+            desc: document.getElementById("ap-desc").value.trim() || "Limited edition piece by A.S Studio.",
+            images: [imgSrc || "https://images.unsplash.com/photo-1583391733956-3750e0ff4e8b?auto=format&fit=crop&w=800&q=82"]
+          });
+          save(); renderHome(); e.target.reset(); toast("Product published!");
         }
-        var product = {
-          id: "ov-" + Date.now(),
-          name: document.getElementById("ap-name").value.trim(),
-          price: Number(document.getElementById("ap-price").value),
-          category: document.getElementById("ap-category").value,
-          sizes: document.getElementById("ap-sizes").value.split(",").map(function (s) { return s.trim(); }).filter(Boolean),
-          description: document.getElementById("ap-desc").value.trim(),
-          images: state.pendingPhotos.slice()
-        };
-        state.products.unshift(product);
-        if (!saveState()) {
-          state.products.shift();
-          return;
-        }
-        renderProducts();
-        renderInventory();
-        e.target.reset();
-        state.pendingPhotos = [];
-        renderPendingPhotos();
-        alert("Product published successfully!");
+        if (file) {
+          var rd = new FileReader();
+          rd.onload = function (ev) { pushProd(ev.target.result); };
+          rd.readAsDataURL(file);
+        } else { pushProd(urlVal); }
       });
 
-      document.getElementById("set-logo-file").addEventListener("change", function (e) {
-        var file = e.target.files[0];
-        if (!file) return;
-        var reader = new FileReader();
-        reader.onload = function (ev) { state.settings.logoDataUrl = ev.target.result; };
-        reader.readAsDataURL(file);
-      });
-
-      document.getElementById("save-settings-btn").addEventListener("click", function () {
-        state.settings.razorpayKeyId = document.getElementById("set-rzp-key").value.trim() || RAZORPAY_KEY_ID;
-        state.settings.codAdvance = Math.max(1, Number(document.getElementById("set-cod-advance").value) || 100);
-        state.settings.whatsapp = document.getElementById("set-wa").value.trim().replace(/\D/g, "") || DEFAULT_SETTINGS.whatsapp;
-        state.settings.upi = document.getElementById("set-upi").value.trim() || DEFAULT_SETTINGS.upi;
-        state.settings.heroTitle = document.getElementById("set-hero-title").value.trim() || DEFAULT_SETTINGS.heroTitle;
-        state.settings.heroSubtitle = document.getElementById("set-hero-sub").value.trim() || DEFAULT_SETTINGS.heroSubtitle;
-        if (saveState()) {
-          applySettings();
-          alert("Settings saved!");
-        }
-      });
-    });
+      // Init
+      renderHome();
+      runSearch("");
+      updateBadges();
+      window.scrollTo(0, 0);
+    })();
   </script>
 </body>
 </html>
