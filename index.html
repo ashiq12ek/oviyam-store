@@ -447,7 +447,7 @@
 <body>
 
   <!-- Announcement Bar -->
-  <div class="announce">Complimentary Shipping on Orders Above ₹2,999 · COD (₹100 Advance)</div>
+  <div id="top-announce-bar" class="announce">Complimentary Shipping on Orders Above ₹2,999 · COD (₹100 Advance)</div>
 
   <!-- Header -->
   <header class="site-header">
@@ -490,7 +490,7 @@
     <div id="page-home" class="page-view active">
       <!-- Hero -->
       <section class="hero">
-        <img src="https://images.unsplash.com/photo-1583391733956-3750e0ff4e8b?auto=format&fit=crop&w=1400&q=85" alt="OVIYAM The Art of Fashion" />
+        <img id="home-hero-img" src="https://images.unsplash.com/photo-1583391733956-3750e0ff4e8b?auto=format&fit=crop&w=1400&q=85" alt="OVIYAM The Art of Fashion" />
         <div class="hero-overlay">
           <div class="container">
             <div class="hero-content">
@@ -520,7 +520,7 @@
       <section class="section" style="padding-top:0">
         <div class="container">
           <div class="promo-banner">
-            <img class="promo-img" src="https://images.unsplash.com/photo-1595777457583-95e059d581b8?auto=format&fit=crop&w=1000&q=82" alt="New Arrivals" />
+            <img id="home-promo-img" class="promo-img" src="https://images.unsplash.com/photo-1595777457583-95e059d581b8?auto=format&fit=crop&w=1000&q=82" alt="New Arrivals" />
             <div class="promo-body">
               <p class="section-kicker">Season Edit</p>
               <h2 class="section-title" style="margin-bottom:10px">New Arrivals</h2>
@@ -997,6 +997,15 @@
           <input id="set-rzp" class="input" placeholder="Razorpay Key ID" />
           <input id="set-cod" class="input" type="number" placeholder="COD Advance (₹)" />
           <input id="set-wa" class="input" placeholder="WhatsApp Number (917306314164)" />
+          <input id="set-announce" class="input" placeholder="Top Announcement Bar Text" />
+          <input id="set-freeship" class="input" type="number" placeholder="Free Shipping Above (₹)" />
+          <div style="border-top:1px solid var(--border);padding-top:10px;margin-top:4px;display:flex;flex-direction:column;gap:8px">
+            <p class="section-kicker">Banners &amp; Hero Images</p>
+            <input id="set-hero-url" class="input" type="url" placeholder="Hero Image URL (optional)" />
+            <label style="font-size:12px;color:var(--text-muted)">Or upload Hero Photo: <input id="set-hero-file" type="file" accept="image/*" style="margin-top:4px;display:block" /></label>
+            <input id="set-promo-url" class="input" type="url" placeholder="New Arrivals Banner URL (optional)" />
+            <label style="font-size:12px;color:var(--text-muted)">Or upload New Arrivals Photo: <input id="set-promo-file" type="file" accept="image/*" style="margin-top:4px;display:block" /></label>
+          </div>
           <button id="save-set-btn" class="btn btn-outline btn-block" type="button">Save Settings</button>
         </div>
       </div>
@@ -1077,7 +1086,15 @@
         })(),
         wishlist: load("oviyam_v2_wishlist", []),
         bag: load("oviyam_v2_bag", []),
-        settings: load("oviyam_v2_settings", { rzpKey: DEFAULT_RZP, codAdvance: 100, whatsapp: "917306314164" }),
+        settings: load("oviyam_v2_settings", {
+          rzpKey: DEFAULT_RZP,
+          codAdvance: 100,
+          whatsapp: "917306314164",
+          announceText: "Complimentary Shipping on Orders Above ₹2,999 · COD (₹100 Advance)",
+          freeShipThreshold: 2999,
+          heroImg: "",
+          promoImg: ""
+        }),
         page: "home",
         filterCat: "All",
         filterSize: "",
@@ -1165,6 +1182,21 @@
             if (state.page === "wishlist") renderWishlist();
           });
         });
+      }
+
+      function applyStoreSettings() {
+        var bar = document.getElementById("top-announce-bar");
+        if (bar && state.settings.announceText) {
+          bar.textContent = state.settings.announceText;
+        }
+        var hImg = document.getElementById("home-hero-img");
+        if (hImg && state.settings.heroImg) {
+          hImg.src = state.settings.heroImg;
+        }
+        var pImg = document.getElementById("home-promo-img");
+        if (pImg && state.settings.promoImg) {
+          pImg.src = state.settings.promoImg;
+        }
       }
 
       function renderHome() {
@@ -1310,7 +1342,8 @@
           return;
         }
         var sub = state.bag.reduce(function (s, i) { return s + i.price * i.qty; }, 0);
-        var ship = sub >= 2999 ? 0 : 100;
+        var freeShip = Number(state.settings.freeShipThreshold) || 2999;
+        var ship = sub >= freeShip ? 0 : 100;
         wrap.innerHTML = '<div style="display:flex;flex-direction:column;gap:12px;margin-bottom:20px">' +
           state.bag.map(function (i, idx) {
             return '<div class="card-box" style="display:flex;gap:12px;padding:12px">' +
@@ -1473,6 +1506,10 @@
           document.getElementById("set-rzp").value = state.settings.rzpKey || DEFAULT_RZP;
           document.getElementById("set-cod").value = state.settings.codAdvance || 100;
           document.getElementById("set-wa").value = state.settings.whatsapp || "917306314164";
+          document.getElementById("set-announce").value = state.settings.announceText || "Complimentary Shipping on Orders Above ₹2,999 · COD (₹100 Advance)";
+          document.getElementById("set-freeship").value = state.settings.freeShipThreshold || 2999;
+          document.getElementById("set-hero-url").value = state.settings.heroImg && !state.settings.heroImg.startsWith("data:") ? state.settings.heroImg : "";
+          document.getElementById("set-promo-url").value = state.settings.promoImg && !state.settings.promoImg.startsWith("data:") ? state.settings.promoImg : "";
           document.getElementById("admin-portal-modal").classList.add("open");
         } else { document.getElementById("admin-pw-err").style.display = "block"; }
       });
@@ -1481,7 +1518,40 @@
         state.settings.rzpKey = document.getElementById("set-rzp").value.trim() || DEFAULT_RZP;
         state.settings.codAdvance = Math.max(1, Number(document.getElementById("set-cod").value) || 100);
         state.settings.whatsapp = document.getElementById("set-wa").value.trim().replace(/\D/g, "") || "917306314164";
-        save(); toast("Settings saved.");
+        state.settings.announceText = document.getElementById("set-announce").value.trim() || "Complimentary Shipping on Orders Above ₹2,999 · COD (₹100 Advance)";
+        state.settings.freeShipThreshold = Math.max(0, Number(document.getElementById("set-freeship").value) || 2999);
+
+        var heroUrl = document.getElementById("set-hero-url").value.trim();
+        var promoUrl = document.getElementById("set-promo-url").value.trim();
+        if (heroUrl) state.settings.heroImg = heroUrl;
+        if (promoUrl) state.settings.promoImg = promoUrl;
+
+        var hFile = document.getElementById("set-hero-file").files[0];
+        var pFile = document.getElementById("set-promo-file").files[0];
+
+        function finishSave() {
+          save();
+          applyStoreSettings();
+          toast("Settings & banners saved.");
+        }
+
+        function handlePromo() {
+          if (pFile) {
+            var pr = new FileReader();
+            pr.onload = function (ev) { state.settings.promoImg = ev.target.result; finishSave(); };
+            pr.readAsDataURL(pFile);
+          } else {
+            finishSave();
+          }
+        }
+
+        if (hFile) {
+          var hr = new FileReader();
+          hr.onload = function (ev) { state.settings.heroImg = ev.target.result; handlePromo(); };
+          hr.readAsDataURL(hFile);
+        } else {
+          handlePromo();
+        }
       });
       document.getElementById("admin-add-form").addEventListener("submit", function (e) {
         e.preventDefault();
@@ -1550,6 +1620,7 @@
               state.wishlist = data.wishlist;
             }
             save();
+            applyStoreSettings();
             renderHome();
             if (state.page === "shop") renderShop();
             updateBadges();
@@ -1563,6 +1634,7 @@
       });
 
       // Init
+      applyStoreSettings();
       renderHome();
       runSearch("");
       updateBadges();
