@@ -425,6 +425,80 @@
       border-right: 1px solid var(--border);
     }
 
+    /* Admin Portal Tabs & Multi-Photo Grid */
+    .admin-tabs {
+      display: flex;
+      gap: 6px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 18px;
+      overflow-x: auto;
+    }
+    .admin-tab-btn {
+      padding: 10px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      border-bottom: 2px solid transparent;
+      white-space: nowrap;
+      transition: color 0.15s, border-color 0.15s;
+    }
+    .admin-tab-btn.active {
+      color: var(--burgundy);
+      border-bottom-color: var(--burgundy);
+    }
+    .admin-tab-panel { display: none; }
+    .admin-tab-panel.active { display: block; }
+    .ap-preview-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .ap-preview-item {
+      position: relative;
+      aspect-ratio: 4/5;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--cream);
+    }
+    .ap-preview-item img { width: 100%; height: 100%; object-fit: cover; }
+    .ap-preview-del {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.92);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+    }
+    .inv-item {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      padding: 10px;
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    .inv-item img {
+      width: 58px;
+      height: 72px;
+      object-fit: cover;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
     /* Toast */
     .toast {
       position: fixed;
@@ -967,57 +1041,121 @@
 
   <!-- Admin Portal Modal -->
   <div id="admin-portal-modal" class="overlay">
-    <div class="modal-card" style="max-width:680px">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--border)">
+    <div class="modal-card" style="max-width:740px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
         <h3 class="serif" style="font-size:26px;color:var(--burgundy)">Admin Portal</h3>
         <button id="admin-portal-close" class="btn btn-outline btn-sm">Close</button>
       </div>
-      <form id="admin-add-form" style="display:flex;flex-direction:column;gap:12px;margin-bottom:24px">
-        <p class="section-kicker">Add New Product</p>
-        <input required id="ap-name" class="input" placeholder="Product Name" />
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
-          <input required id="ap-price" class="input" type="number" placeholder="Selling Price (₹)" />
-          <input id="ap-mrp" class="input" type="number" placeholder="Original Price / MRP (₹)" />
-        </div>
-        <select id="ap-cat" class="select">
-          <option value="Dresses">Dresses</option>
-          <option value="Kurta Sets">Kurta Sets</option>
-          <option value="Tops">Tops</option>
-          <option value="Dupattas">Dupattas</option>
-          <option value="Bottoms">Bottoms</option>
-        </select>
-        <input id="ap-img-url" class="input" type="url" placeholder="Image URL (optional)" />
-        <input id="ap-img-file" type="file" accept="image/*" />
-        <textarea id="ap-desc" class="textarea" rows="2" placeholder="Description & fabric details"></textarea>
-        <button class="btn btn-primary btn-block" type="submit">Publish Product</button>
-      </form>
-      <div style="border-top:1px solid var(--border);padding-top:16px">
-        <p class="section-kicker" style="margin-bottom:10px">Store Settings</p>
-        <div style="display:flex;flex-direction:column;gap:10px">
-          <input id="set-rzp" class="input" placeholder="Razorpay Key ID" />
-          <input id="set-cod" class="input" type="number" placeholder="COD Advance (₹)" />
-          <input id="set-wa" class="input" placeholder="WhatsApp Number (917306314164)" />
-          <input id="set-announce" class="input" placeholder="Top Announcement Bar Text" />
-          <input id="set-freeship" class="input" type="number" placeholder="Free Shipping Above (₹)" />
-          <div style="border-top:1px solid var(--border);padding-top:10px;margin-top:4px;display:flex;flex-direction:column;gap:8px">
-            <p class="section-kicker">Banners &amp; Hero Images</p>
-            <input id="set-hero-url" class="input" type="url" placeholder="Hero Image URL (optional)" />
-            <label style="font-size:12px;color:var(--text-muted)">Or upload Hero Photo: <input id="set-hero-file" type="file" accept="image/*" style="margin-top:4px;display:block" /></label>
-            <input id="set-promo-url" class="input" type="url" placeholder="New Arrivals Banner URL (optional)" />
-            <label style="font-size:12px;color:var(--text-muted)">Or upload New Arrivals Photo: <input id="set-promo-file" type="file" accept="image/*" style="margin-top:4px;display:block" /></label>
+
+      <!-- 3 International-Level Tabs -->
+      <div class="admin-tabs">
+        <button type="button" class="admin-tab-btn active" data-admin-tab="catalog">Catalog</button>
+        <button type="button" class="admin-tab-btn" data-admin-tab="storefront">Storefront</button>
+        <button type="button" class="admin-tab-btn" data-admin-tab="system">System &amp; Backup</button>
+      </div>
+
+      <!-- TAB 1: CATALOG (Add New Product + Live Inventory) -->
+      <div id="admin-panel-catalog" class="admin-tab-panel active">
+        <form id="admin-add-form" style="display:flex;flex-direction:column;gap:12px;margin-bottom:24px">
+          <p class="section-kicker">Add New Product</p>
+          <input required id="ap-name" class="input" placeholder="Product Name" />
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+            <input required id="ap-price" class="input" type="number" min="1" placeholder="Selling Price (₹)" />
+            <input id="ap-mrp" class="input" type="number" min="0" placeholder="Original Price / MRP (₹)" />
           </div>
-          <button id="save-set-btn" class="btn btn-outline btn-block" type="button">Save Settings</button>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+            <select id="ap-cat" class="select">
+              <option value="Dresses">Dresses</option>
+              <option value="Kurta Sets">Kurta Sets</option>
+              <option value="Tops">Tops</option>
+              <option value="Dupattas">Dupattas</option>
+              <option value="Bottoms">Bottoms</option>
+            </select>
+            <input id="ap-sizes" class="input" value="XS, S, M, L, XL" placeholder="Sizes (comma separated)" />
+          </div>
+          <textarea id="ap-desc" class="textarea" rows="2" placeholder="Description &amp; fabric details"></textarea>
+
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+              <p class="section-kicker">Product Photos (Up to 6)</p>
+              <span id="ap-photo-count" class="muted" style="font-size:12px;font-weight:600">0 / 6</span>
+            </div>
+            <label class="btn btn-outline btn-block" style="cursor:pointer;margin-bottom:8px">
+              + Select Multiple Photos
+              <input id="ap-img-files" type="file" accept="image/*" multiple style="display:none" />
+            </label>
+            <div style="display:flex;gap:8px">
+              <input id="ap-img-url" class="input" type="url" placeholder="Or paste image URL..." style="flex:1" />
+              <button id="ap-add-url-btn" class="btn btn-outline btn-sm" type="button" style="height:48px">Add URL</button>
+            </div>
+            <div id="ap-preview-grid" class="ap-preview-grid"></div>
+          </div>
+
+          <button class="btn btn-primary btn-block" type="submit" style="margin-top:4px">Publish Product</button>
+        </form>
+
+        <div style="border-top:1px solid var(--border);padding-top:18px">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+            <p class="section-kicker">Live Inventory</p>
+            <span class="muted" style="font-size:12px">Total: <strong id="inv-count">0</strong></span>
+          </div>
+          <div id="admin-inventory-list" style="display:flex;flex-direction:column;gap:10px;max-height:42vh;overflow-y:auto"></div>
         </div>
       </div>
-      <div style="border-top:1px solid var(--border);padding-top:16px;margin-top:20px">
-        <p class="section-kicker" style="margin-bottom:6px">Catalog Backup &amp; Safety</p>
-        <p class="muted" style="font-size:12px;margin-bottom:12px">Download all your products &amp; settings as a safe backup file, or restore them anytime.</p>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
-          <button id="export-backup-btn" class="btn btn-primary btn-sm" type="button">Export Backup</button>
-          <label class="btn btn-outline btn-sm" style="cursor:pointer;text-align:center">
-            Import Backup
-            <input id="import-backup-file" type="file" accept=".json,application/json" style="display:none" />
-          </label>
+
+      <!-- TAB 2: STOREFRONT (Banners, Announcements & Shipping Rules) -->
+      <div id="admin-panel-storefront" class="admin-tab-panel">
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <p class="section-kicker">Announcement Bar</p>
+          <input id="set-announce" class="input" placeholder="Top Announcement Bar Text" />
+
+          <p class="section-kicker" style="margin-top:6px">Hero &amp; Promo Banners</p>
+          <input id="set-hero-url" class="input" type="url" placeholder="Hero Image URL (optional)" />
+          <label style="font-size:12px;color:var(--text-muted)">Or upload Hero Photo: <input id="set-hero-file" type="file" accept="image/*" style="margin-top:4px;display:block" /></label>
+          <input id="set-promo-url" class="input" type="url" placeholder="New Arrivals Banner URL (optional)" />
+          <label style="font-size:12px;color:var(--text-muted)">Or upload New Arrivals Photo: <input id="set-promo-file" type="file" accept="image/*" style="margin-top:4px;display:block" /></label>
+
+          <p class="section-kicker" style="margin-top:6px">Shipping Rules</p>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+            <div>
+              <label style="font-size:11px;color:var(--text-muted);display:block;margin-bottom:4px">Free Shipping Above (₹)</label>
+              <input id="set-freeship" class="input" type="number" min="0" placeholder="2999" />
+            </div>
+            <div>
+              <label style="font-size:11px;color:var(--text-muted);display:block;margin-bottom:4px">COD Advance (₹)</label>
+              <input id="set-cod" class="input" type="number" min="1" placeholder="100" />
+            </div>
+          </div>
+
+          <button id="save-storefront-btn" class="btn btn-primary btn-block" type="button" style="margin-top:8px">Save Storefront Changes</button>
+        </div>
+      </div>
+
+      <!-- TAB 3: SYSTEM & BACKUP (Razorpay, WhatsApp & Safety Backup) -->
+      <div id="admin-panel-system" class="admin-tab-panel">
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <p class="section-kicker">Razorpay &amp; WhatsApp</p>
+          <div>
+            <label style="font-size:11px;color:var(--text-muted);display:block;margin-bottom:4px">Razorpay Key ID</label>
+            <input id="set-rzp" class="input" placeholder="rzp_live_..." />
+          </div>
+          <div>
+            <label style="font-size:11px;color:var(--text-muted);display:block;margin-bottom:4px">WhatsApp Order Number (with 91)</label>
+            <input id="set-wa" class="input" placeholder="917306314164" />
+          </div>
+          <button id="save-system-btn" class="btn btn-primary btn-block" type="button">Save Payment Settings</button>
+        </div>
+
+        <div style="border-top:1px solid var(--border);padding-top:18px;margin-top:22px">
+          <p class="section-kicker" style="margin-bottom:6px">One-Tap Backup</p>
+          <p class="muted" style="font-size:12px;margin-bottom:12px">Download all your products, photos &amp; settings as a safe JSON file, or restore them anytime.</p>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+            <button id="export-backup-btn" class="btn btn-primary btn-sm" type="button">Export Backup</button>
+            <label class="btn btn-outline btn-sm" style="cursor:pointer;text-align:center">
+              Import Backup
+              <input id="import-backup-file" type="file" accept=".json,application/json" style="display:none" />
+            </label>
+          </div>
         </div>
       </div>
     </div>
@@ -1495,7 +1633,124 @@
         e.preventDefault(); e.target.reset(); toast("Welcome to the OVIYAM Atelier List.");
       });
 
-      // Admin Auth & Portal
+      // Admin Auth & Portal (3 Tabs: Add Product, Inventory, Settings)
+      var pendingPhotos = [];
+      var MAX_ADMIN_PHOTOS = 6;
+
+      function switchAdminTab(tabName) {
+        document.querySelectorAll(".admin-tab-btn").forEach(function (b) {
+          b.classList.toggle("active", b.getAttribute("data-admin-tab") === tabName);
+        });
+        document.querySelectorAll(".admin-tab-panel").forEach(function (p) {
+          p.classList.remove("active");
+        });
+        var panel = document.getElementById("admin-panel-" + tabName);
+        if (panel) panel.classList.add("active");
+        if (tabName === "catalog") renderAdminInventory();
+      }
+
+      document.querySelectorAll(".admin-tab-btn").forEach(function (b) {
+        b.addEventListener("click", function () {
+          switchAdminTab(b.getAttribute("data-admin-tab"));
+        });
+      });
+
+      function renderPendingPhotos() {
+        document.getElementById("ap-photo-count").textContent = pendingPhotos.length + " / " + MAX_ADMIN_PHOTOS;
+        var grid = document.getElementById("ap-preview-grid");
+        grid.innerHTML = pendingPhotos.map(function (src, i) {
+          return '<div class="ap-preview-item"><img src="' + src + '" alt="Photo ' + (i + 1) + '" />' +
+            '<button type="button" class="ap-preview-del" data-del-ph="' + i + '" aria-label="Remove">×</button></div>';
+        }).join("");
+        grid.querySelectorAll("[data-del-ph]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            pendingPhotos.splice(Number(btn.getAttribute("data-del-ph")), 1);
+            renderPendingPhotos();
+          });
+        });
+      }
+
+      function compressPhoto(file, maxW, quality) {
+        return new Promise(function (resolve) {
+          var rd = new FileReader();
+          rd.onload = function (ev) {
+            var img = new Image();
+            img.onload = function () {
+              var cv = document.createElement("canvas");
+              var w = img.width, h = img.height;
+              if (w > maxW) { h = Math.round((h * maxW) / w); w = maxW; }
+              cv.width = w; cv.height = h;
+              cv.getContext("2d").drawImage(img, 0, 0, w, h);
+              resolve(cv.toDataURL("image/jpeg", quality));
+            };
+            img.onerror = function () { resolve(ev.target.result); };
+            img.src = ev.target.result;
+          };
+          rd.readAsDataURL(file);
+        });
+      }
+
+      document.getElementById("ap-img-files").addEventListener("change", function (e) {
+        var files = Array.prototype.slice.call(e.target.files || []);
+        var i = 0;
+        function next() {
+          if (i >= files.length || pendingPhotos.length >= MAX_ADMIN_PHOTOS) {
+            e.target.value = "";
+            return;
+          }
+          compressPhoto(files[i], 720, 0.7).then(function (dataUrl) {
+            pendingPhotos.push(dataUrl);
+            renderPendingPhotos();
+            i++;
+            next();
+          });
+        }
+        next();
+      });
+
+      document.getElementById("ap-add-url-btn").addEventListener("click", function () {
+        var inp = document.getElementById("ap-img-url");
+        var v = inp.value.trim();
+        if (!v) return;
+        if (pendingPhotos.length >= MAX_ADMIN_PHOTOS) { toast("Maximum 6 photos allowed."); return; }
+        pendingPhotos.push(v);
+        inp.value = "";
+        renderPendingPhotos();
+      });
+
+      function renderAdminInventory() {
+        document.getElementById("inv-count").textContent = state.products.length;
+        var list = document.getElementById("admin-inventory-list");
+        if (!state.products.length) {
+          list.innerHTML = '<p class="muted" style="text-align:center;padding:24px;font-size:13px">No products in inventory.</p>';
+          return;
+        }
+        list.innerHTML = state.products.map(function (p) {
+          var img = (p.images && p.images[0]) || "";
+          var phCount = (p.images && p.images.length) || 0;
+          return '<div class="inv-item">' +
+            '<img src="' + img + '" alt="' + p.name + '" />' +
+            '<div style="flex:1;min-width:0">' +
+            '<p class="serif" style="font-size:17px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + p.name + '</p>' +
+            '<p class="muted" style="font-size:12px">' + p.category + ' · ' + inr(p.price) + '</p>' +
+            '<p style="font-size:11px;color:var(--burgundy)">' + phCount + ' photo' + (phCount === 1 ? '' : 's') + '</p>' +
+            '</div>' +
+            '<button type="button" class="btn btn-outline btn-sm" style="height:36px;padding:0 12px;color:#b91c1c;border-color:#fca5a5" data-inv-del="' + p.id + '">Delete</button>' +
+            '</div>';
+        }).join("");
+        list.querySelectorAll("[data-inv-del]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var id = btn.getAttribute("data-inv-del");
+            state.products = state.products.filter(function (x) { return x.id !== id; });
+            save();
+            renderHome();
+            if (state.page === "shop") renderShop();
+            renderAdminInventory();
+            toast("Product deleted.");
+          });
+        });
+      }
+
       function openAdminAuth() { document.getElementById("admin-auth-modal").classList.add("open"); document.getElementById("admin-pw-err").style.display = "none"; document.getElementById("admin-pw-input").value = ""; }
       document.getElementById("footer-lock-btn").addEventListener("click", openAdminAuth);
       document.getElementById("acct-admin-btn").addEventListener("click", openAdminAuth);
@@ -1510,16 +1765,17 @@
           document.getElementById("set-freeship").value = state.settings.freeShipThreshold || 2999;
           document.getElementById("set-hero-url").value = state.settings.heroImg && !state.settings.heroImg.startsWith("data:") ? state.settings.heroImg : "";
           document.getElementById("set-promo-url").value = state.settings.promoImg && !state.settings.promoImg.startsWith("data:") ? state.settings.promoImg : "";
+          switchAdminTab("catalog");
+          renderAdminInventory();
+          renderPendingPhotos();
           document.getElementById("admin-portal-modal").classList.add("open");
         } else { document.getElementById("admin-pw-err").style.display = "block"; }
       });
       document.getElementById("admin-portal-close").addEventListener("click", function () { document.getElementById("admin-portal-modal").classList.remove("open"); });
-      document.getElementById("save-set-btn").addEventListener("click", function () {
-        state.settings.rzpKey = document.getElementById("set-rzp").value.trim() || DEFAULT_RZP;
-        state.settings.codAdvance = Math.max(1, Number(document.getElementById("set-cod").value) || 100);
-        state.settings.whatsapp = document.getElementById("set-wa").value.trim().replace(/\D/g, "") || "917306314164";
+      document.getElementById("save-storefront-btn").addEventListener("click", function () {
         state.settings.announceText = document.getElementById("set-announce").value.trim() || "Complimentary Shipping on Orders Above ₹2,999 · COD (₹100 Advance)";
         state.settings.freeShipThreshold = Math.max(0, Number(document.getElementById("set-freeship").value) || 2999);
+        state.settings.codAdvance = Math.max(1, Number(document.getElementById("set-cod").value) || 100);
 
         var heroUrl = document.getElementById("set-hero-url").value.trim();
         var promoUrl = document.getElementById("set-promo-url").value.trim();
@@ -1532,52 +1788,62 @@
         function finishSave() {
           save();
           applyStoreSettings();
-          toast("Settings & banners saved.");
+          toast("Storefront updated!");
         }
 
         function handlePromo() {
           if (pFile) {
-            var pr = new FileReader();
-            pr.onload = function (ev) { state.settings.promoImg = ev.target.result; finishSave(); };
-            pr.readAsDataURL(pFile);
-          } else {
-            finishSave();
-          }
+            compressPhoto(pFile, 1200, 0.78).then(function (dataUrl) {
+              state.settings.promoImg = dataUrl;
+              finishSave();
+            });
+          } else { finishSave(); }
         }
 
         if (hFile) {
-          var hr = new FileReader();
-          hr.onload = function (ev) { state.settings.heroImg = ev.target.result; handlePromo(); };
-          hr.readAsDataURL(hFile);
-        } else {
-          handlePromo();
-        }
+          compressPhoto(hFile, 1400, 0.8).then(function (dataUrl) {
+            state.settings.heroImg = dataUrl;
+            handlePromo();
+          });
+        } else { handlePromo(); }
       });
+
+      document.getElementById("save-system-btn").addEventListener("click", function () {
+        state.settings.rzpKey = document.getElementById("set-rzp").value.trim() || DEFAULT_RZP;
+        state.settings.whatsapp = document.getElementById("set-wa").value.trim().replace(/\D/g, "") || "917306314164";
+        save();
+        toast("Payment settings saved!");
+      });
+
       document.getElementById("admin-add-form").addEventListener("submit", function (e) {
         e.preventDefault();
-        var file = document.getElementById("ap-img-file").files[0];
-        var urlVal = document.getElementById("ap-img-url").value.trim();
-        function pushProd(imgSrc) {
-          state.products.unshift({
-            id: "ov-" + Date.now(),
-            name: document.getElementById("ap-name").value.trim(),
-            price: Number(document.getElementById("ap-price").value),
-            mrp: Number(document.getElementById("ap-mrp").value) || 0,
-            category: document.getElementById("ap-cat").value,
-            tag: "trending",
-            colors: ["#963D43", "#FFF4ED"],
-            sizes: ["XS", "S", "M", "L", "XL"],
-            fabric: "Handpicked Studio Fabric",
-            desc: document.getElementById("ap-desc").value.trim() || "Limited edition piece by A.S Studio.",
-            images: [imgSrc || "https://images.unsplash.com/photo-1583391733956-3750e0ff4e8b?auto=format&fit=crop&w=800&q=82"]
-          });
-          save(); renderHome(); e.target.reset(); toast("Product published!");
+        if (!pendingPhotos.length) {
+          toast("Please add at least 1 product photo.");
+          return;
         }
-        if (file) {
-          var rd = new FileReader();
-          rd.onload = function (ev) { pushProd(ev.target.result); };
-          rd.readAsDataURL(file);
-        } else { pushProd(urlVal); }
+        var szRaw = document.getElementById("ap-sizes").value;
+        var szList = szRaw.split(",").map(function (s) { return s.trim(); }).filter(Boolean);
+        state.products.unshift({
+          id: "ov-" + Date.now(),
+          name: document.getElementById("ap-name").value.trim(),
+          price: Number(document.getElementById("ap-price").value),
+          mrp: Number(document.getElementById("ap-mrp").value) || 0,
+          category: document.getElementById("ap-cat").value,
+          tag: "trending",
+          colors: ["#963D43", "#FFF4ED"],
+          sizes: szList.length ? szList : ["XS", "S", "M", "L", "XL"],
+          fabric: "Handpicked Studio Fabric",
+          desc: document.getElementById("ap-desc").value.trim() || "Limited edition piece by A.S Studio.",
+          images: pendingPhotos.slice()
+        });
+        save();
+        renderHome();
+        if (state.page === "shop") renderShop();
+        e.target.reset();
+        pendingPhotos = [];
+        renderPendingPhotos();
+        renderAdminInventory();
+        toast("Product published!");
       });
 
       // Export & Import Backup (JSON)
