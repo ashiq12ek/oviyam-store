@@ -519,6 +519,74 @@
     }
     .toast.show { display: block; }
     @media (min-width: 1024px) { .toast { bottom: 24px; } }
+
+    /* Clean line-break formatting for AI luxury descriptions */
+    .accordion-content p { white-space: pre-line; }
+
+    /* Full-Screen Standalone Admin Dashboard */
+    body.admin-active {
+      overflow: hidden;
+      padding-bottom: 0 !important;
+    }
+    body.admin-active .announce,
+    body.admin-active .site-header,
+    body.admin-active #app-main,
+    body.admin-active .site-footer,
+    body.admin-active .bottom-nav {
+      display: none !important;
+    }
+    #admin-portal-modal.overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: var(--ivory);
+      padding: 0;
+      align-items: stretch;
+      justify-content: stretch;
+      overflow-y: auto;
+    }
+    #admin-portal-modal .modal-card {
+      width: 100%;
+      max-width: 100%;
+      min-height: 100vh;
+      max-height: none;
+      border: none;
+      border-radius: 0;
+      padding: 0;
+      background: var(--ivory);
+      overflow-y: visible;
+    }
+    .admin-topbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: rgba(255, 244, 237, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .admin-shell {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 20px 16px 48px;
+    }
+    @media (min-width: 768px) {
+      .admin-shell { padding: 28px 24px 64px; }
+    }
+    .inv-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    @media (min-width: 480px) {
+      .inv-actions { flex-direction: row; }
+    }
+
   </style>
 </head>
 <body>
@@ -1094,14 +1162,17 @@
     </div>
   </div>
 
-  <!-- Admin Portal Modal -->
+  <!-- Full-Screen Admin Dashboard -->
   <div id="admin-portal-modal" class="overlay">
-    <div class="modal-card" style="max-width:740px">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
-        <h3 class="serif" style="font-size:26px;color:var(--burgundy)">Admin Portal</h3>
-        <button id="admin-portal-close" class="btn btn-outline btn-sm">Close</button>
+    <div class="modal-card">
+      <div class="admin-topbar">
+        <div>
+          <span class="brand-wordmark" style="font-size:20px">OVIYAM</span>
+          <span style="font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:var(--text-muted);margin-left:8px">Admin Dashboard</span>
+        </div>
+        <button id="admin-portal-close" class="btn btn-outline btn-sm" type="button">← Back to Store</button>
       </div>
-
+      <div class="admin-shell">
       <!-- 3 International-Level Tabs -->
       <div class="admin-tabs">
         <button type="button" class="admin-tab-btn active" data-admin-tab="catalog">Catalog</button>
@@ -1112,7 +1183,10 @@
       <!-- TAB 1: CATALOG (Add New Product + Live Inventory) -->
       <div id="admin-panel-catalog" class="admin-tab-panel active">
         <form id="admin-add-form" style="display:flex;flex-direction:column;gap:12px;margin-bottom:24px">
-          <p class="section-kicker">Add New Product</p>
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <p id="ap-form-heading" class="section-kicker">Add New Product</p>
+            <button id="ap-cancel-edit-btn" type="button" class="link-more" style="display:none;padding:0">Cancel Edit</button>
+          </div>
           <input required id="ap-name" class="input" placeholder="Product Name" />
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
             <input required id="ap-price" class="input" type="number" min="1" placeholder="Selling Price (₹)" />
@@ -1145,13 +1219,14 @@
               <button id="ap-add-url-btn" class="btn btn-outline btn-sm" type="button" style="height:48px">Add URL</button>
             </div>
             <div id="ap-preview-grid" class="ap-preview-grid"></div>
-            <button id="ap-ai-gen-btn" class="btn btn-outline btn-block" type="button" style="margin-top:10px;border-color:var(--burgundy);color:var(--burgundy);background:var(--cream)">
+            <textarea id="ap-ai-pref" class="textarea" rows="2" placeholder="AI Preferences (Optional): ഉദാ: Pure cotton co-ord set, summer loungewear, mention soft breathability..." style="margin-top:10px;font-size:13px"></textarea>
+            <button id="ap-ai-gen-btn" class="btn btn-outline btn-block" type="button" style="margin-top:8px;border-color:var(--burgundy);color:var(--burgundy);background:var(--cream)">
               ✨ Generate Name, Description &amp; Caption with AI
             </button>
             <p id="ap-ai-status" class="muted" style="display:none;font-size:12px;margin-top:6px;text-align:center"></p>
           </div>
 
-          <button class="btn btn-primary btn-block" type="submit" style="margin-top:4px">Publish Product</button>
+          <button id="ap-submit-btn" class="btn btn-primary btn-block" type="submit" style="margin-top:4px">Publish Product</button>
         </form>
 
         <div style="border-top:1px solid var(--border);padding-top:18px">
@@ -1217,6 +1292,7 @@
             </label>
           </div>
         </div>
+      </div>
       </div>
     </div>
   </div>
@@ -1809,6 +1885,19 @@
       // Admin Auth & Portal (3 Tabs: Add Product, Inventory, Settings)
       var pendingPhotos = [];
       var MAX_ADMIN_PHOTOS = 6;
+      var editingProductId = null;
+
+      function resetAdminForm() {
+        editingProductId = null;
+        document.getElementById("admin-add-form").reset();
+        document.getElementById("ap-form-heading").textContent = "Add New Product";
+        document.getElementById("ap-submit-btn").textContent = "Publish Product";
+        document.getElementById("ap-cancel-edit-btn").style.display = "none";
+        document.getElementById("ap-ai-status").style.display = "none";
+        pendingPhotos = [];
+        renderPendingPhotos();
+      }
+      document.getElementById("ap-cancel-edit-btn").addEventListener("click", resetAdminForm);
 
       function switchAdminTab(tabName) {
         document.querySelectorAll(".admin-tab-btn").forEach(function (b) {
@@ -1908,9 +1997,34 @@
             '<p class="muted" style="font-size:12px">' + p.category + ' · ' + inr(p.price) + '</p>' +
             '<p style="font-size:11px;color:var(--burgundy)">' + phCount + ' photo' + (phCount === 1 ? '' : 's') + '</p>' +
             '</div>' +
+            '<div class="inv-actions">' +
+            '<button type="button" class="btn btn-outline btn-sm" style="height:36px;padding:0 12px" data-inv-edit="' + p.id + '">Edit</button>' +
             '<button type="button" class="btn btn-outline btn-sm" style="height:36px;padding:0 12px;color:#b91c1c;border-color:#fca5a5" data-inv-del="' + p.id + '">Delete</button>' +
+            '</div>' +
             '</div>';
         }).join("");
+        list.querySelectorAll("[data-inv-edit]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var id = btn.getAttribute("data-inv-edit");
+            var prod = state.products.find(function (x) { return x.id === id; });
+            if (!prod) return;
+            editingProductId = prod.id;
+            document.getElementById("ap-name").value = prod.name || "";
+            document.getElementById("ap-price").value = prod.price || "";
+            document.getElementById("ap-mrp").value = prod.mrp || "";
+            document.getElementById("ap-cat").value = prod.category || "Dresses";
+            document.getElementById("ap-sizes").value = (prod.sizes || ["XS", "S", "M", "L", "XL"]).join(", ");
+            document.getElementById("ap-desc").value = prod.desc || "";
+            if (document.getElementById("ap-caption")) document.getElementById("ap-caption").value = prod.caption || "";
+            pendingPhotos = Array.isArray(prod.images) ? prod.images.slice() : [];
+            renderPendingPhotos();
+            document.getElementById("ap-form-heading").textContent = "Edit Product";
+            document.getElementById("ap-submit-btn").textContent = "Update Product";
+            document.getElementById("ap-cancel-edit-btn").style.display = "inline-flex";
+            document.getElementById("admin-portal-modal").scrollTo({ top: 0, behavior: "smooth" });
+            toast("Editing: " + prod.name);
+          });
+        });
         list.querySelectorAll("[data-inv-del]").forEach(function (btn) {
           btn.addEventListener("click", function () {
             var id = btn.getAttribute("data-inv-del");
@@ -1943,9 +2057,10 @@
           renderAdminInventory();
           renderPendingPhotos();
           document.getElementById("admin-portal-modal").classList.add("open");
+          document.body.classList.add("admin-active");
         } else { document.getElementById("admin-pw-err").style.display = "block"; }
       });
-      document.getElementById("admin-portal-close").addEventListener("click", function () { document.getElementById("admin-portal-modal").classList.remove("open"); });
+      document.getElementById("admin-portal-close").addEventListener("click", function () { document.getElementById("admin-portal-modal").classList.remove("open"); document.body.classList.remove("admin-active"); });
       document.getElementById("save-storefront-btn").addEventListener("click", function () {
         state.settings.announceText = document.getElementById("set-announce").value.trim() || "Complimentary Shipping on Orders Above ₹2,999 · COD (₹100 Advance)";
         state.settings.freeShipThreshold = Math.max(0, Number(document.getElementById("set-freeship").value) || 2999);
@@ -2019,7 +2134,8 @@
           body: JSON.stringify({
             imageBase64: base64Data,
             mimeType: mimeType,
-            adminPassword: ADMIN_PW
+            adminPassword: ADMIN_PW,
+            preferences: (document.getElementById("ap-ai-pref") ? document.getElementById("ap-ai-pref").value.trim() : "")
           })
         })
           .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }); })
@@ -2062,30 +2178,37 @@
         }
         var szRaw = document.getElementById("ap-sizes").value;
         var szList = szRaw.split(",").map(function (s) { return s.trim(); }).filter(Boolean);
+        var isEdit = Boolean(editingProductId);
+        var prodId = isEdit ? editingProductId : ("ov-" + Date.now());
+        var existingProd = isEdit ? state.products.find(function (x) { return x.id === prodId; }) : null;
         var newProd = {
-          id: "ov-" + Date.now(),
+          id: prodId,
           name: document.getElementById("ap-name").value.trim(),
           price: Number(document.getElementById("ap-price").value),
           mrp: Number(document.getElementById("ap-mrp").value) || 0,
           category: document.getElementById("ap-cat").value,
-          tag: "trending",
-          colors: ["#963D43", "#FFF4ED"],
+          tag: (existingProd && existingProd.tag) ? existingProd.tag : "trending",
+          colors: (existingProd && existingProd.colors) ? existingProd.colors : ["#963D43", "#FFF4ED"],
           sizes: szList.length ? szList : ["XS", "S", "M", "L", "XL"],
-          fabric: "Handpicked Studio Fabric",
+          fabric: (existingProd && existingProd.fabric) ? existingProd.fabric : "Handpicked Studio Fabric",
           desc: document.getElementById("ap-desc").value.trim() || "Limited edition piece by A.S Studio.",
           caption: (document.getElementById("ap-caption") ? document.getElementById("ap-caption").value.trim() : ""),
           images: pendingPhotos.slice()
         };
-        state.products.unshift(newProd);
+        if (isEdit) {
+          var idx = state.products.findIndex(function (x) { return x.id === prodId; });
+          if (idx !== -1) state.products[idx] = newProd;
+          else state.products.unshift(newProd);
+        } else {
+          state.products.unshift(newProd);
+        }
         save();
         saveProductToCloud(newProd);
         renderHome();
         if (state.page === "shop") renderShop();
-        e.target.reset();
-        pendingPhotos = [];
-        renderPendingPhotos();
+        resetAdminForm();
         renderAdminInventory();
-        toast("Product published!");
+        toast(isEdit ? "Product updated!" : "Product published!");
       });
 
       // Export & Import Backup (JSON)
