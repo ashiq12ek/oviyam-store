@@ -30,7 +30,7 @@ Analyze this product photo carefully and return ONLY a valid JSON object with th
   "caption": "A short, stylish Instagram/WhatsApp caption (1 to 2 sentences) with 2 to 3 relevant hashtags."
 }`;
 
-const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
+const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${apiKey}`;
 
     const response = await fetch(apiUrl, {
       method: "POST",
