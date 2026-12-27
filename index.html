@@ -17,6 +17,7 @@
   <script src="https://checkout.razorpay.com/v1/checkout.js" defer></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <style>
     :root {
       --burgundy: #963D43;
@@ -902,31 +903,35 @@
       <div class="container" style="padding-top:24px;padding-bottom:40px;max-width:640px">
         <h1 class="section-title" style="margin-bottom:18px">My Account</h1>
 
-        <!-- Logged Out View: Login / Create Account -->
-        <div id="acct-guest-view" class="card-box" style="margin-bottom:18px">
-          <div class="admin-tabs" style="margin-bottom:16px">
-            <button type="button" id="acct-tab-login" class="admin-tab-btn active" style="flex:1;text-align:center">Login</button>
-            <button type="button" id="acct-tab-signup" class="admin-tab-btn" style="flex:1;text-align:center">Create Account</button>
+        <!-- Logged Out View: Continue with Google + Passwordless Email Link -->
+        <div id="acct-guest-view" class="card-box" style="margin-bottom:18px;display:flex;flex-direction:column;gap:14px">
+          <div>
+            <p class="section-kicker" style="margin-bottom:4px">Sign In</p>
+            <p class="muted" style="font-size:13px">Sign in with Google or your Email (no password needed) to sync your Wishlist, Bag &amp; Order History across devices.</p>
           </div>
 
-          <!-- Login Form -->
-          <form id="acct-login-form" style="display:flex;flex-direction:column;gap:12px">
-            <p class="muted" style="font-size:13px">Login with your Email or Mobile number to access your saved Wishlist, Shopping Bag &amp; Order History.</p>
-            <input required id="login-identifier" class="input" type="text" placeholder="Email or Mobile Number" />
-            <input required id="login-password" class="input" type="password" placeholder="Password" />
-            <p id="login-err" style="display:none;font-size:12px;color:#b91c1c"></p>
-            <button id="login-submit-btn" class="btn btn-primary btn-block" type="submit">Login</button>
+          <button type="button" id="google-signin-btn" class="btn btn-outline btn-block" style="background:var(--white);border-color:var(--border);color:var(--text);font-weight:600;letter-spacing:0.06em;text-transform:none;font-size:14px">
+            <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/><path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/></svg>
+            <span>Continue with Google</span>
+          </button>
+
+          <div style="display:flex;align-items:center;gap:10px;color:var(--text-muted);font-size:11px;letter-spacing:0.14em;text-transform:uppercase">
+            <span style="flex:1;height:1px;background:var(--border)"></span>
+            <span>or sign in via email</span>
+            <span style="flex:1;height:1px;background:var(--border)"></span>
+          </div>
+
+          <form id="acct-email-link-form" style="display:flex;flex-direction:column;gap:10px">
+            <input id="email-link-name" class="input" type="text" placeholder="Your Name (optional)" />
+            <input required id="email-link-input" class="input" type="email" placeholder="Enter your Email address" />
+            <button id="email-link-btn" class="btn btn-primary btn-block" type="submit">Send Sign-In Link</button>
           </form>
 
-          <!-- Signup Form -->
-          <form id="acct-signup-form" style="display:none;flex-direction:column;gap:12px">
-            <p class="muted" style="font-size:13px">Create your OVIYAM account to sync your Wishlist, Bag &amp; Orders across all devices.</p>
-            <input required id="signup-name" class="input" type="text" placeholder="Full Name" />
-            <input required id="signup-identifier" class="input" type="text" placeholder="Email or 10-digit Mobile Number" />
-            <input required id="signup-password" class="input" type="password" minlength="4" placeholder="Create Password (min 4 chars)" />
-            <p id="signup-err" style="display:none;font-size:12px;color:#b91c1c"></p>
-            <button id="signup-submit-btn" class="btn btn-primary btn-block" type="submit">Create Account</button>
-          </form>
+          <div id="email-link-sent-box" style="display:none;background:var(--cream);border:1px solid var(--border);border-radius:var(--radius);padding:12px;font-size:13px;color:var(--text)">
+            <strong>Check your inbox!</strong> We sent a one-tap sign-in link to <span id="email-link-sent-to" style="color:var(--burgundy);font-weight:600"></span>. Open that email on this device to finish signing in.
+          </div>
+
+          <p id="auth-err" style="display:none;font-size:12px;color:#b91c1c"></p>
         </div>
 
         <!-- Logged In View: Profile + Order History -->
@@ -1123,7 +1128,8 @@
             </select>
             <input id="ap-sizes" class="input" value="XS, S, M, L, XL" placeholder="Sizes (comma separated)" />
           </div>
-          <textarea id="ap-desc" class="textarea" rows="2" placeholder="Description &amp; fabric details"></textarea>
+          <textarea id="ap-desc" class="textarea" rows="3" placeholder="Description &amp; fabric details (AI fills this or type your own)"></textarea>
+          <textarea id="ap-caption" class="textarea" rows="2" placeholder="Instagram / WhatsApp Caption (optional — generated by AI)"></textarea>
 
           <div>
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
@@ -1139,6 +1145,10 @@
               <button id="ap-add-url-btn" class="btn btn-outline btn-sm" type="button" style="height:48px">Add URL</button>
             </div>
             <div id="ap-preview-grid" class="ap-preview-grid"></div>
+            <button id="ap-ai-gen-btn" class="btn btn-outline btn-block" type="button" style="margin-top:10px;border-color:var(--burgundy);color:var(--burgundy);background:var(--cream)">
+              ✨ Generate Name, Description &amp; Caption with AI
+            </button>
+            <p id="ap-ai-status" class="muted" style="display:none;font-size:12px;margin-top:6px;text-align:center"></p>
           </div>
 
           <button class="btn btn-primary btn-block" type="submit" style="margin-top:4px">Publish Product</button>
@@ -1257,10 +1267,12 @@
         appId: "1:161152591049:web:4ffe849b2e9aab3a941918"
       };
       var db = null;
+      var auth = null;
       try {
         if (typeof firebase !== "undefined") {
           firebase.initializeApp(firebaseConfig);
           db = firebase.firestore();
+          auth = firebase.auth();
         }
       } catch (err) { console.warn("Firebase init error:", err); }
 
@@ -1979,6 +1991,69 @@
         toast("Payment settings saved!");
       });
 
+      document.getElementById("ap-ai-gen-btn").addEventListener("click", function () {
+        var statusEl = document.getElementById("ap-ai-status");
+        var btn = document.getElementById("ap-ai-gen-btn");
+        if (!pendingPhotos.length) {
+          toast("ആദ്യം ഒരു പ്രൊഡക്റ്റ് ഫോട്ടോ അപ്‌ലോഡ് ചെയ്യുക.");
+          return;
+        }
+        var photoSrc = pendingPhotos[0];
+        if (!photoSrc.startsWith("data:image/")) {
+          toast("AI ഉപയോഗിക്കാൻ ഫോണിൽ നിന്ന്/ഫയലായി ഫോട്ടോ അപ്‌ലോഡ് ചെയ്യുക.");
+          return;
+        }
+        var parts = photoSrc.split(",");
+        var mimeMatch = parts[0].match(/data:(image\/[^;]+);/);
+        var mimeType = mimeMatch ? mimeMatch[1] : "image/jpeg";
+        var base64Data = parts[1] || "";
+
+        btn.disabled = true;
+        btn.textContent = "⏳ AI ഫോട്ടോ അനലൈസ് ചെയ്യുന്നു...";
+        statusEl.style.display = "block";
+        statusEl.textContent = "OVIYAM AI നെയിമും ഡിസ്ക്രിപ്ഷനും ക്യാപ്ഷനും തയ്യാറാക്കുകയാണ്...";
+
+        fetch("/api/describe", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            imageBase64: base64Data,
+            mimeType: mimeType,
+            adminPassword: ADMIN_PW
+          })
+        })
+          .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }); })
+          .then(function (res) {
+            if (!res.ok) {
+              throw new Error(res.data.error || "AI generation failed");
+            }
+            if (res.data.name) document.getElementById("ap-name").value = res.data.name;
+            if (res.data.category) {
+              var catSel = document.getElementById("ap-cat");
+              for (var i = 0; i < catSel.options.length; i++) {
+                if (catSel.options[i].value.toLowerCase() === res.data.category.toLowerCase()) {
+                  catSel.selectedIndex = i;
+                  break;
+                }
+              }
+            }
+            if (res.data.description) document.getElementById("ap-desc").value = res.data.description;
+            if (res.data.caption && document.getElementById("ap-caption")) {
+              document.getElementById("ap-caption").value = res.data.caption;
+            }
+            statusEl.textContent = "✓ AI തയ്യാറാക്കി! പബ്ലിഷ് ചെയ്യുന്നതിന് മുമ്പ് വേണമെങ്കിൽ എഡിറ്റ് ചെയ്യാം.";
+            toast("AI details ready! Review & edit if needed.");
+          })
+          .catch(function (err) {
+            statusEl.textContent = "⚠️ " + (err.message || "Error contacting AI server.");
+            toast("AI Error: " + (err.message || "Check Vercel setup"));
+          })
+          .finally(function () {
+            btn.disabled = false;
+            btn.textContent = "✨ Generate Name, Description & Caption with AI";
+          });
+      });
+
       document.getElementById("admin-add-form").addEventListener("submit", function (e) {
         e.preventDefault();
         if (!pendingPhotos.length) {
@@ -1998,6 +2073,7 @@
           sizes: szList.length ? szList : ["XS", "S", "M", "L", "XL"],
           fabric: "Handpicked Studio Fabric",
           desc: document.getElementById("ap-desc").value.trim() || "Limited edition piece by A.S Studio.",
+          caption: (document.getElementById("ap-caption") ? document.getElementById("ap-caption").value.trim() : ""),
           images: pendingPhotos.slice()
         };
         state.products.unshift(newProd);
@@ -2066,23 +2142,14 @@
         reader.readAsText(file);
       });
 
-      // === CUSTOMER ACCOUNT (Email/Mobile Login + Cloud Sync) ===
-      function normalizeCustomerKey(raw) {
-        var s = String(raw || "").trim().toLowerCase();
-        if (s.indexOf("@") !== -1) return "email_" + s.replace(/[^a-z0-9._-]/g, "_");
-        var digits = s.replace(/\D/g, "");
-        if (digits.length >= 10) return "mob_" + digits.slice(-10);
-        return "";
-      }
-
+      // === CUSTOMER ACCOUNT (Google Sign-In + Passwordless Email Link + Cloud Sync) ===
       function syncCustomerToCloud() {
-        if (!db || !state.customer || !state.customer.key) return;
+        if (!db || !state.customer || !state.customer.uid) return;
         try {
-          db.collection("oviyam_customers").doc(state.customer.key).set({
-            key: state.customer.key,
+          db.collection("oviyam_customers").doc(state.customer.uid).set({
+            uid: state.customer.uid,
             name: state.customer.name || "",
             identifier: state.customer.identifier || "",
-            password: state.customer.password || "",
             wishlist: state.wishlist || [],
             bag: state.bag || [],
             orders: state.orders || [],
@@ -2093,14 +2160,12 @@
 
       function mergeCustomerData(data) {
         if (!data) return;
-        // Merge wishlist (union)
         var wl = (state.wishlist || []).slice();
         (Array.isArray(data.wishlist) ? data.wishlist : []).forEach(function (id) {
           if (wl.indexOf(id) === -1) wl.push(id);
         });
         state.wishlist = wl;
 
-        // Merge bag (combine items with same id+size)
         var bagMap = {};
         (Array.isArray(data.bag) ? data.bag : []).forEach(function (item) {
           if (item && item.id) bagMap[item.id + "__" + (item.size || "")] = Object.assign({}, item);
@@ -2112,7 +2177,6 @@
         });
         state.bag = Object.keys(bagMap).map(function (k) { return bagMap[k]; });
 
-        // Merge orders by order id
         var ordMap = {};
         (Array.isArray(data.orders) ? data.orders : []).forEach(function (o) {
           if (o && o.id) ordMap[o.id] = o;
@@ -2125,12 +2189,50 @@
         });
       }
 
+      function handleSignedInUser(fbUser, preferredName) {
+        if (!fbUser) return;
+        var fallbackName = preferredName || fbUser.displayName || (fbUser.email ? fbUser.email.split("@")[0] : "Customer");
+        state.customer = {
+          uid: fbUser.uid,
+          name: fallbackName,
+          identifier: fbUser.email || fbUser.phoneNumber || ""
+        };
+        if (db) {
+          db.collection("oviyam_customers").doc(fbUser.uid).get().then(function (doc) {
+            if (doc.exists) {
+              var data = doc.data();
+              if (data && data.name) state.customer.name = data.name;
+              mergeCustomerData(data);
+            }
+            save();
+            renderAccount();
+            updateBadges();
+            renderHome();
+          }).catch(function () {
+            save();
+            renderAccount();
+            updateBadges();
+          });
+        } else {
+          save();
+          renderAccount();
+          updateBadges();
+        }
+      }
+
+      function showAuthError(msg) {
+        var err = document.getElementById("auth-err");
+        if (!err) return;
+        err.textContent = msg;
+        err.style.display = "block";
+      }
+
       function renderAccount() {
         var guest = document.getElementById("acct-guest-view");
         var user = document.getElementById("acct-user-view");
         if (!guest || !user) return;
         if (!state.customer) {
-          guest.style.display = "block";
+          guest.style.display = "flex";
           user.style.display = "none";
           return;
         }
@@ -2164,98 +2266,105 @@
         }).join("");
       }
 
-      var tabLogin = document.getElementById("acct-tab-login");
-      var tabSignup = document.getElementById("acct-tab-signup");
-      var formLogin = document.getElementById("acct-login-form");
-      var formSignup = document.getElementById("acct-signup-form");
-
-      tabLogin.addEventListener("click", function () {
-        tabLogin.classList.add("active"); tabSignup.classList.remove("active");
-        formLogin.style.display = "flex"; formSignup.style.display = "none";
-      });
-      tabSignup.addEventListener("click", function () {
-        tabSignup.classList.add("active"); tabLogin.classList.remove("active");
-        formSignup.style.display = "flex"; formLogin.style.display = "none";
-      });
-
-      formSignup.addEventListener("submit", function (e) {
-        e.preventDefault();
-        var name = document.getElementById("signup-name").value.trim();
-        var rawId = document.getElementById("signup-identifier").value.trim();
-        var pw = document.getElementById("signup-password").value;
-        var err = document.getElementById("signup-err");
-        err.style.display = "none";
-
-        var key = normalizeCustomerKey(rawId);
-        if (!key) { err.textContent = "Please enter a valid email or 10-digit mobile number."; err.style.display = "block"; return; }
-        if (!db) { err.textContent = "Cloud service unavailable. Please try again."; err.style.display = "block"; return; }
-
-        var btn = document.getElementById("signup-submit-btn");
-        btn.textContent = "Creating..."; btn.disabled = true;
-        db.collection("oviyam_customers").doc(key).get().then(function (doc) {
-          if (doc.exists) {
-            err.textContent = "Account already exists. Please Login instead.";
-            err.style.display = "block";
-            return;
+      // 1. Continue with Google
+      document.getElementById("google-signin-btn").addEventListener("click", function () {
+        document.getElementById("auth-err").style.display = "none";
+        if (!auth) { showAuthError("Auth service loading, please try again."); return; }
+        var provider = new firebase.auth.GoogleAuthProvider();
+        auth.signInWithPopup(provider).then(function (result) {
+          if (result && result.user) {
+            handleSignedInUser(result.user);
+            toast("Signed in with Google!");
           }
-          state.customer = { key: key, name: name, identifier: rawId, password: pw };
-          save();
-          renderAccount();
-          updateBadges();
-          formSignup.reset();
-          toast("Account created!");
-        }).catch(function () {
-          err.textContent = "Could not create account. Check connection.";
-          err.style.display = "block";
-        }).finally(function () {
-          btn.textContent = "Create Account"; btn.disabled = false;
+        }).catch(function (error) {
+          if (error && error.code === "auth/popup-blocked") {
+            auth.signInWithRedirect(provider);
+          } else if (error && error.code !== "auth/popup-closed-by-user") {
+            showAuthError(error.message || "Google sign-in failed. Enable Google in Firebase Authentication.");
+          }
         });
       });
 
-      formLogin.addEventListener("submit", function (e) {
+      // 2. Passwordless Email Sign-In Link
+      document.getElementById("acct-email-link-form").addEventListener("submit", function (e) {
         e.preventDefault();
-        var rawId = document.getElementById("login-identifier").value.trim();
-        var pw = document.getElementById("login-password").value;
-        var err = document.getElementById("login-err");
-        err.style.display = "none";
+        document.getElementById("auth-err").style.display = "none";
+        if (!auth) { showAuthError("Auth service loading, please try again."); return; }
+        var email = document.getElementById("email-link-input").value.trim();
+        var name = document.getElementById("email-link-name").value.trim();
+        if (!email) return;
 
-        var key = normalizeCustomerKey(rawId);
-        if (!key) { err.textContent = "Please enter a valid email or 10-digit mobile number."; err.style.display = "block"; return; }
-        if (!db) { err.textContent = "Cloud service unavailable. Please try again."; err.style.display = "block"; return; }
-
-        var btn = document.getElementById("login-submit-btn");
-        btn.textContent = "Logging in..."; btn.disabled = true;
-        db.collection("oviyam_customers").doc(key).get().then(function (doc) {
-          if (!doc.exists) {
-            err.textContent = "No account found. Please create an account first.";
-            err.style.display = "block";
-            return;
-          }
-          var data = doc.data();
-          if (data.password !== pw) {
-            err.textContent = "Incorrect password.";
-            err.style.display = "block";
-            return;
-          }
-          state.customer = { key: key, name: data.name || "Customer", identifier: data.identifier || rawId, password: pw };
-          mergeCustomerData(data);
-          save();
-          renderAccount();
-          updateBadges();
-          renderHome();
-          formLogin.reset();
-          toast("Welcome back, " + (state.customer.name || "there") + "!");
-        }).catch(function () {
-          err.textContent = "Login failed. Check connection.";
-          err.style.display = "block";
+        var btn = document.getElementById("email-link-btn");
+        btn.textContent = "Sending link..."; btn.disabled = true;
+        var actionCodeSettings = {
+          url: window.location.origin + window.location.pathname,
+          handleCodeInApp: true
+        };
+        auth.sendSignInLinkToEmail(email, actionCodeSettings).then(function () {
+          try {
+            localStorage.setItem("oviyam_email_for_signin", email);
+            if (name) localStorage.setItem("oviyam_name_for_signin", name);
+          } catch (err) {}
+          document.getElementById("email-link-sent-to").textContent = email;
+          document.getElementById("email-link-sent-box").style.display = "block";
+          toast("Sign-in link sent to your email!");
+        }).catch(function (error) {
+          showAuthError(error.message || "Could not send link. Enable Email link sign-in in Firebase.");
         }).finally(function () {
-          btn.textContent = "Login"; btn.disabled = false;
+          btn.textContent = "Send Sign-In Link"; btn.disabled = false;
         });
       });
+
+      // Complete Email Link or Google Redirect on page load
+      if (auth) {
+        auth.getRedirectResult().then(function (result) {
+          if (result && result.user) {
+            handleSignedInUser(result.user);
+            navigate("account");
+            toast("Signed in!");
+          }
+        }).catch(function () {});
+
+        if (auth.isSignInWithEmailLink(window.location.href)) {
+          var savedEmail = "";
+          var savedName = "";
+          try {
+            savedEmail = localStorage.getItem("oviyam_email_for_signin") || "";
+            savedName = localStorage.getItem("oviyam_name_for_signin") || "";
+          } catch (err) {}
+          if (!savedEmail) {
+            savedEmail = window.prompt("Please confirm your email address to complete sign-in:") || "";
+          }
+          if (savedEmail) {
+            auth.signInWithEmailLink(savedEmail, window.location.href).then(function (result) {
+              try {
+                localStorage.removeItem("oviyam_email_for_signin");
+                localStorage.removeItem("oviyam_name_for_signin");
+              } catch (err) {}
+              history.replaceState(null, "", window.location.pathname);
+              if (result && result.user) {
+                handleSignedInUser(result.user, savedName);
+                navigate("account");
+                toast("Signed in successfully!");
+              }
+            }).catch(function (error) {
+              navigate("account");
+              showAuthError(error.message || "Sign-in link expired or invalid. Please request a new link.");
+            });
+          }
+        }
+
+        auth.onAuthStateChanged(function (fbUser) {
+          if (fbUser && (!state.customer || state.customer.uid !== fbUser.uid)) {
+            handleSignedInUser(fbUser);
+          }
+        });
+      }
 
       document.getElementById("acct-logout-btn").addEventListener("click", function () {
         state.customer = null;
         try { localStorage.setItem("oviyam_v2_customer", "null"); } catch (e) {}
+        if (auth) { auth.signOut().catch(function () {}); }
         renderAccount();
         toast("Logged out.");
       });
