@@ -4,9 +4,8 @@ export default async function handler(req, res) {
   }
 
   try {
-    const { imageBase64, mimeType, adminPassword } = req.body || {};
+    const { imageBase64, mimeType, adminPassword, preferences } = req.body || {};
 
-    // Verify Admin Password (protects your Gemini API key from public use)
     const expectedPassword = process.env.ADMIN_PASSWORD || "illikkal164";
     if (!adminPassword || adminPassword !== expectedPassword) {
       return res.status(401).json({ error: "Unauthorized: Invalid admin password." });
@@ -21,16 +20,22 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: "No image provided." });
     }
 
+    const userPrefText = preferences && preferences.trim()
+      ? `\n\nIMPORTANT USER PREFERENCES / NOTES TO INCLUDE:\n"${preferences.trim()}"\nCarefully reflect these details (fabric, name style, tone, occasion, etc.) in your output.`
+      : "";
+
     const prompt = `You are a luxury women's fashion copywriter for "OVIYAM by A.S Studio" (Kerala, India).
-Analyze this product photo carefully and return ONLY a valid JSON object with these exact keys (no markdown fences, no extra text):
+Analyze this product photo carefully.${userPrefText}
+
+Return ONLY a valid JSON object with these exact keys (no markdown fences, no extra text):
 {
   "name": "Short, elegant product name (3 to 6 words)",
   "category": "One of exactly: Dresses, Kurta Sets, Tops, Dupattas, Bottoms",
-  "description": "A refined 2 to 3 sentence product description mentioning silhouette, style, likely fabric feel, and occasion.",
-  "caption": "A short, stylish Instagram/WhatsApp caption (1 to 2 sentences) with 2 to 3 relevant hashtags."
+  "description": "Write a clean, luxury e-commerce description formatted with line breaks (\\n). Start with 1 refined opening sentence, then a blank line, then 4 crisp bullet points:\n• Silhouette: ...\n• Fabric & Feel: ...\n• Occasion: ...\n• Styling Tip: ...\nKeep every line short, scannable, and free of clutter.",
+  "caption": "A short, stylish Instagram/WhatsApp caption (1 to 2 short lines with line break) and 2 to 3 relevant hashtags."
 }`;
 
-const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${apiKey}`;
+    const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${apiKey}`;
 
     const response = await fetch(apiUrl, {
       method: "POST",
