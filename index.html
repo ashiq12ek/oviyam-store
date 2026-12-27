@@ -1219,7 +1219,7 @@
               <button id="ap-add-url-btn" class="btn btn-outline btn-sm" type="button" style="height:48px">Add URL</button>
             </div>
             <div id="ap-preview-grid" class="ap-preview-grid"></div>
-            <textarea id="ap-ai-pref" class="textarea" rows="2" placeholder="AI Preferences (Optional): ഉദാ: Pure cotton co-ord set, summer loungewear, mention soft breathability..." style="margin-top:10px;font-size:13px"></textarea>
+            <textarea id="ap-ai-pref" class="textarea" rows="2" placeholder="AI Preferences (Optional): e.g., Pure cotton co-ord set, summer loungewear, mention soft breathability..." style="margin-top:10px;font-size:13px"></textarea>
             <button id="ap-ai-gen-btn" class="btn btn-outline btn-block" type="button" style="margin-top:8px;border-color:var(--burgundy);color:var(--burgundy);background:var(--cream)">
               ✨ Generate Name, Description &amp; Caption with AI
             </button>
@@ -1230,11 +1230,14 @@
         </form>
 
         <div style="border-top:1px solid var(--border);padding-top:18px">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px">
             <p class="section-kicker">Live Inventory</p>
-            <span class="muted" style="font-size:12px">Total: <strong id="inv-count">0</strong></span>
+            <div style="display:flex;align-items:center;gap:12px">
+              <button id="restore-defaults-btn" type="button" class="link-more" style="padding:0;font-size:11px">Restore Default Products</button>
+              <span class="muted" style="font-size:12px">Total: <strong id="inv-count">0</strong></span>
+            </div>
           </div>
-          <div id="admin-inventory-list" style="display:flex;flex-direction:column;gap:10px;max-height:42vh;overflow-y:auto"></div>
+          <div id="admin-inventory-list" style="display:flex;flex-direction:column;gap:10px"></div>
         </div>
       </div>
 
@@ -2110,12 +2113,12 @@
         var statusEl = document.getElementById("ap-ai-status");
         var btn = document.getElementById("ap-ai-gen-btn");
         if (!pendingPhotos.length) {
-          toast("ആദ്യം ഒരു പ്രൊഡക്റ്റ് ഫോട്ടോ അപ്‌ലോഡ് ചെയ്യുക.");
+          toast("Please upload a product photo first.");
           return;
         }
         var photoSrc = pendingPhotos[0];
         if (!photoSrc.startsWith("data:image/")) {
-          toast("AI ഉപയോഗിക്കാൻ ഫോണിൽ നിന്ന്/ഫയലായി ഫോട്ടോ അപ്‌ലോഡ് ചെയ്യുക.");
+          toast("Please upload a photo file from your device to use AI.");
           return;
         }
         var parts = photoSrc.split(",");
@@ -2124,9 +2127,9 @@
         var base64Data = parts[1] || "";
 
         btn.disabled = true;
-        btn.textContent = "⏳ AI ഫോട്ടോ അനലൈസ് ചെയ്യുന്നു...";
+        btn.textContent = "Analyzing photo with AI...";
         statusEl.style.display = "block";
-        statusEl.textContent = "OVIYAM AI നെയിമും ഡിസ്ക്രിപ്ഷനും ക്യാപ്ഷനും തയ്യാറാക്കുകയാണ്...";
+        statusEl.textContent = "OVIYAM AI is crafting name, description & caption...";
 
         fetch("/api/describe", {
           method: "POST",
@@ -2157,7 +2160,7 @@
             if (res.data.caption && document.getElementById("ap-caption")) {
               document.getElementById("ap-caption").value = res.data.caption;
             }
-            statusEl.textContent = "✓ AI തയ്യാറാക്കി! പബ്ലിഷ് ചെയ്യുന്നതിന് മുമ്പ് വേണമെങ്കിൽ എഡിറ്റ് ചെയ്യാം.";
+            statusEl.textContent = "✓ AI draft ready! You can review or edit before publishing.";
             toast("AI details ready! Review & edit if needed.");
           })
           .catch(function (err) {
@@ -2209,6 +2212,26 @@
         resetAdminForm();
         renderAdminInventory();
         toast(isEdit ? "Product updated!" : "Product published!");
+      });
+
+      // Restore Default Preset Products (ov1 - ov8) without duplicating existing ones
+      document.getElementById("restore-defaults-btn").addEventListener("click", function () {
+        var existingIds = {};
+        state.products.forEach(function (p) { if (p && p.id) existingIds[p.id] = true; });
+        var added = 0;
+        DEFAULT_PRODUCTS.forEach(function (dp) {
+          if (!existingIds[dp.id]) {
+            var copy = JSON.parse(JSON.stringify(dp));
+            state.products.push(copy);
+            saveProductToCloud(copy);
+            added++;
+          }
+        });
+        save();
+        renderHome();
+        if (state.page === "shop") renderShop();
+        renderAdminInventory();
+        toast(added > 0 ? (added + " default products restored!") : "All default products are already in inventory.");
       });
 
       // Export & Import Backup (JSON)
