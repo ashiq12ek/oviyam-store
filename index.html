@@ -1504,7 +1504,7 @@
         bnb.style.display = bc ? "flex" : "none"; bnb.textContent = bc;
       }
 
-      function navigate(page) {
+      function navigate(page, isBack) {
         state.page = page;
         document.querySelectorAll(".page-view").forEach(function (v) { v.classList.remove("active"); });
         var target = document.getElementById("page-" + page);
@@ -1516,6 +1516,21 @@
         });
         document.getElementById("mobile-drawer").classList.remove("open");
         window.scrollTo(0, 0);
+
+        if (!isBack && window.history && window.history.pushState) {
+          var hash = page === "home" ? "" : "#" + page;
+          var url = window.location.pathname + window.location.search + hash;
+          window.history.pushState(
+            {
+              page: page,
+              cat: state.filterCat,
+              productId: state.activeProduct ? state.activeProduct.id : null
+            },
+            "",
+            url
+          );
+        }
+
         if (page === "shop") renderShop();
         if (page === "wishlist") renderWishlist();
         if (page === "bag") renderBag();
@@ -1523,6 +1538,42 @@
         if (page === "filter") renderFilterPage();
         if (page === "account" && typeof renderAccount === "function") renderAccount();
       }
+
+      // Handle Android Back button & Browser Back/Forward step-by-step
+      window.addEventListener("popstate", function (e) {
+        // Close open modals/drawers first if active
+        var adminModal = document.getElementById("admin-portal-modal");
+        if (adminModal && adminModal.classList.contains("open")) {
+          adminModal.classList.remove("open");
+          document.body.classList.remove("admin-active");
+          return;
+        }
+        var policyModal = document.getElementById("policy-modal");
+        if (policyModal && policyModal.classList.contains("open")) {
+          policyModal.classList.remove("open");
+          return;
+        }
+        var mobileDrawer = document.getElementById("mobile-drawer");
+        if (mobileDrawer && mobileDrawer.classList.contains("open")) {
+          mobileDrawer.classList.remove("open");
+          return;
+        }
+
+        var st = e.state;
+        if (st && st.page) {
+          if (st.cat) state.filterCat = st.cat;
+          if (st.page === "pdp" && st.productId) {
+            var prod = state.products.find(function (x) { return x.id === st.productId; });
+            if (prod) {
+              state.activeProduct = prod;
+              renderPDP();
+            }
+          }
+          navigate(st.page, true);
+        } else {
+          navigate("home", true);
+        }
+      });
 
       function cardHTML(p) {
         var d = disc(p);
@@ -2516,6 +2567,13 @@
       });
 
       // Init
+      if (window.history && window.history.replaceState) {
+        window.history.replaceState(
+          { page: "home", cat: "All", productId: null },
+          "",
+          window.location.pathname + window.location.search
+        );
+      }
       listenToCloud();
       applyStoreSettings();
       renderHome();
