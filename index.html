@@ -1173,15 +1173,25 @@
         <button id="admin-portal-close" class="btn btn-outline btn-sm" type="button">← Back to Store</button>
       </div>
       <div class="admin-shell">
-      <!-- 3 International-Level Tabs -->
+      <!-- Admin Tabs -->
       <div class="admin-tabs">
-        <button type="button" class="admin-tab-btn active" data-admin-tab="catalog">Catalog</button>
+        <button type="button" class="admin-tab-btn active" data-admin-tab="orders">Orders <span id="admin-orders-badge" style="margin-left:4px;font-size:10px;background:var(--burgundy);color:var(--white);padding:1px 6px;border-radius:999px;display:none">0</span></button>
+        <button type="button" class="admin-tab-btn" data-admin-tab="catalog">Catalog</button>
         <button type="button" class="admin-tab-btn" data-admin-tab="storefront">Storefront</button>
         <button type="button" class="admin-tab-btn" data-admin-tab="system">System &amp; Backup</button>
       </div>
 
+      <!-- TAB 0: ORDERS (Real-time Firebase Orders) -->
+      <div id="admin-panel-orders" class="admin-tab-panel active">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:8px">
+          <p class="section-kicker">Live Customer Orders</p>
+          <span class="muted" style="font-size:12px">Total Orders: <strong id="admin-orders-count">0</strong></span>
+        </div>
+        <div id="admin-orders-list" style="display:flex;flex-direction:column;gap:12px"></div>
+      </div>
+
       <!-- TAB 1: CATALOG (Add New Product + Live Inventory) -->
-      <div id="admin-panel-catalog" class="admin-tab-panel active">
+      <div id="admin-panel-catalog" class="admin-tab-panel">
         <form id="admin-add-form" style="display:flex;flex-direction:column;gap:12px;margin-bottom:24px">
           <div style="display:flex;justify-content:space-between;align-items:center">
             <p id="ap-form-heading" class="section-kicker">Add New Product</p>
@@ -1364,6 +1374,18 @@
           });
       }
 
+      function saveOrderToCloud(order) {
+        if (!db || !order || !order.id) return Promise.resolve();
+        return db.collection("oviyam_orders").doc(String(order.id)).set(order)
+          .catch(function (e) { console.warn("Order cloud save failed:", e); });
+      }
+
+      function updateOrderStatusInCloud(orderId, newStatus) {
+        if (!db || !orderId) return Promise.resolve();
+        return db.collection("oviyam_orders").doc(String(orderId)).set({ status: newStatus }, { merge: true })
+          .catch(function (e) { console.warn("Order status update failed:", e); });
+      }
+
       function deleteProductFromCloud(id) {
         if (!db || !id) return Promise.resolve();
         return db.collection("oviyam_products").doc(String(id)).delete()
@@ -1428,6 +1450,27 @@
             }
           }
         }, function (err) { console.warn("Products listener error:", err); });
+
+        // Listen to all customer orders for Admin Dashboard
+        db.collection("oviyam_orders").onSnapshot(function (snapshot) {
+          var list = [];
+          snapshot.forEach(function (doc) {
+            var d = doc.data();
+            if (d && d.id) list.push(d);
+          });
+          list.sort(function (a, b) {
+            return String(b.date || "").localeCompare(String(a.date || ""));
+          });
+          state.cloudOrders = list;
+          var badge = document.getElementById("admin-orders-badge");
+          if (badge) {
+            badge.textContent = list.length;
+            badge.style.display = list.length ? "inline-block" : "none";
+          }
+          if (document.getElementById("admin-portal-modal").classList.contains("open")) {
+            renderAdminOrders();
+          }
+        }, function (err) { console.warn("Orders listener error:", err); });
       }
 
       function load(k, fb) { try { var r = localStorage.getItem(k); return r ? JSON.parse(r) : fb; } catch (e) { return fb; } }
@@ -1463,6 +1506,7 @@
         bag: load("oviyam_v2_bag", []),
         customer: load("oviyam_v2_customer", null),
         orders: load("oviyam_v2_orders", []),
+        cloudOrders: [],
         settings: load("oviyam_v2_settings", {
           rzpKey: DEFAULT_RZP,
           codAdvance: 100,
@@ -1916,6 +1960,9 @@
             var newOrder = {
               id: orderId,
               date: new Date().toISOString(),
+              customerName: name,
+              customerPhone: phone,
+              customerAddress: addr,
               items: state.bag.map(function (i) { return { id: i.id, name: i.name, size: i.size, qty: i.qty, price: i.price, img: i.img }; }),
               total: sub,
               paid: payNow,
@@ -1925,6 +1972,7 @@
               status: "Confirmed"
             };
             state.orders = [newOrder].concat(state.orders || []);
+            saveOrderToCloud(newOrder);
             state.bag = []; save(); updateBadges();
             navigate("success");
           }
@@ -1962,6 +2010,7 @@
         });
         var panel = document.getElementById("admin-panel-" + tabName);
         if (panel) panel.classList.add("active");
+        if (tabName === "orders") renderAdminOrders();
         if (tabName === "catalog") renderAdminInventory();
       }
 
@@ -2033,6 +2082,61 @@
         inp.value = "";
         renderPendingPhotos();
       });
+
+
+      function renderAdminOrders() {
+        var listEl = document.getElementById("admin-orders-list");
+        var countEl = document.getElementById("admin-orders-count");
+        if (!listEl || !countEl) return;
+        var orders = state.cloudOrders || [];
+        countEl.textContent = orders.length;
+        if (!orders.length) {
+          listEl.innerHTML = '<div class="card-box" style="text-align:center;padding:32px"><p class="muted" style="font-size:13px">No orders received yet. New paid orders will appear here instantly in real time.</p></div>';
+          return;
+        }
+        listEl.innerHTML = orders.map(function (o) {
+          var dStr = o.date ? new Date(o.date).toLocaleString("en-IN", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "";
+          var itemsHtml = (o.items || []).map(function (it) {
+            return '<div style="display:flex;justify-content:space-between;font-size:13px;gap:8px">' +
+              '<span>• ' + it.name + (it.size ? ' (' + it.size + ')' : '') + ' × ' + (it.qty || 1) + '</span>' +
+              '<span>' + inr((it.price || 0) * (it.qty || 1)) + '</span></div>';
+          }).join("");
+          var phoneDigits = String(o.customerPhone || "").replace(/\D/g, "");
+          if (phoneDigits.length === 10) phoneDigits = "91" + phoneDigits;
+          var waText = "Hi " + (o.customerName || "there") + ", regarding your OVIYAM Order *" + o.id + "* (" + (o.status || "Confirmed") + ").";
+          var waHref = phoneDigits ? ("https://wa.me/" + phoneDigits + "?text=" + encodeURIComponent(waText)) : "#";
+          var curStatus = o.status || "Confirmed";
+          return '<div class="card-box" style="display:flex;flex-direction:column;gap:10px">' +
+            '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap">' +
+            '<div><strong style="font-size:14px;color:var(--burgundy)">' + o.id + '</strong>' +
+            '<div class="muted" style="font-size:11px">' + dStr + '</div></div>' +
+            '<select class="select" data-ord-status="' + o.id + '" style="width:auto;height:36px;font-size:12px;padding:0 10px">' +
+            '<option value="Confirmed"' + (curStatus === "Confirmed" ? " selected" : "") + '>Confirmed</option>' +
+            '<option value="Packed"' + (curStatus === "Packed" ? " selected" : "") + '>Packed</option>' +
+            '<option value="Shipped"' + (curStatus === "Shipped" ? " selected" : "") + '>Shipped</option>' +
+            '<option value="Delivered"' + (curStatus === "Delivered" ? " selected" : "") + '>Delivered</option>' +
+            '</select></div>' +
+            '<div style="background:var(--cream);border-radius:8px;padding:10px;font-size:13px;line-height:1.5">' +
+            '<strong>' + (o.customerName || "Customer") + '</strong> · ' + (o.customerPhone || "") + '<br/>' +
+            '<span class="muted" style="font-size:12px">' + (o.customerAddress || "No address recorded") + '</span></div>' +
+            '<div style="display:flex;flex-direction:column;gap:4px">' + itemsHtml + '</div>' +
+            '<div style="border-top:1px solid var(--border);padding-top:8px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-size:13px">' +
+            '<div><strong>Total: ' + inr(o.total || 0) + '</strong> · <span class="muted">' + (o.mode || "Online") + ' (Paid: ' + inr(o.paid || 0) + (o.balance ? ', COD Bal: ' + inr(o.balance) : '') + ')</span></div>' +
+            (phoneDigits ? '<a href="' + waHref + '" target="_blank" class="btn btn-outline btn-sm" style="height:34px;padding:0 12px;font-size:11px">WhatsApp Customer</a>' : '') +
+            '</div>' +
+            (o.paymentId ? '<div class="muted" style="font-size:11px">Payment ID: ' + o.paymentId + '</div>' : '') +
+            '</div>';
+        }).join("");
+
+        listEl.querySelectorAll("[data-ord-status]").forEach(function (sel) {
+          sel.addEventListener("change", function () {
+            var oid = sel.getAttribute("data-ord-status");
+            var val = sel.value;
+            updateOrderStatusInCloud(oid, val);
+            toast("Order " + oid + " marked as " + val);
+          });
+        });
+      }
 
       function renderAdminInventory() {
         document.getElementById("inv-count").textContent = state.products.length;
@@ -2107,7 +2211,8 @@
           document.getElementById("set-freeship").value = state.settings.freeShipThreshold || 2999;
           document.getElementById("set-hero-url").value = state.settings.heroImg && !state.settings.heroImg.startsWith("data:") ? state.settings.heroImg : "";
           document.getElementById("set-promo-url").value = state.settings.promoImg && !state.settings.promoImg.startsWith("data:") ? state.settings.promoImg : "";
-          switchAdminTab("catalog");
+          switchAdminTab("orders");
+          renderAdminOrders();
           renderAdminInventory();
           renderPendingPhotos();
           document.getElementById("admin-portal-modal").classList.add("open");
