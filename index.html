@@ -748,18 +748,177 @@
       box-shadow: 0 12px 24px rgba(50, 29, 27, 0.14);
     }
 
+
+    /* === CINEMATIC HYBRID VIRTUAL BOUTIQUE (door.png.PNG -> enter.mp4.MP4 -> interior.png.PNG) === */
+    #vb-cinematic-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 210;
+      background: #1a100f;
+      overflow: hidden;
+    }
+    #vb-cinematic-overlay.active { display: block; }
+    .vb-stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .vb-media {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      transition: opacity 0.55s ease;
+    }
+    #vb-door-img { z-index: 3; opacity: 1; }
+    #vb-enter-video { z-index: 2; opacity: 0; pointer-events: none; }
+    #vb-interior-wrap {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.6s ease;
+    }
+    #vb-interior-wrap.visible {
+      z-index: 4;
+      opacity: 1;
+      pointer-events: auto;
+    }
+    #vb-interior-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+    }
+    .vb-open-hotspot {
+      position: absolute;
+      z-index: 5;
+      left: 50%;
+      top: 56%;
+      transform: translate(-50%, -50%);
+      padding: 12px 26px;
+      border-radius: 999px;
+      background: rgba(120, 49, 57, 0.92);
+      color: #FFF4ED;
+      border: 1.5px solid rgba(244, 222, 192, 0.85);
+      font-family: var(--sans);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      box-shadow: 0 8px 28px rgba(0,0,0,0.4);
+      cursor: pointer;
+      animation: vbPulse 2s infinite;
+    }
+    .vb-open-hotspot:hover { background: var(--burgundy); }
+    @keyframes vbPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(244, 222, 192, 0.55), 0 8px 28px rgba(0,0,0,0.4); }
+      50% { box-shadow: 0 0 0 12px rgba(244, 222, 192, 0), 0 8px 28px rgba(0,0,0,0.4); }
+    }
+    .vb-skip-btn {
+      position: absolute;
+      top: 18px;
+      right: 16px;
+      z-index: 10;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(50, 29, 27, 0.68);
+      backdrop-filter: blur(6px);
+      color: #FFF4ED;
+      border: 1px solid rgba(255,244,237,0.4);
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+    .vb-hotspot {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      z-index: 6;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px 6px 6px;
+      border-radius: 999px;
+      background: rgba(255, 244, 237, 0.94);
+      color: #321D1B;
+      border: 1px solid rgba(150, 61, 67, 0.45);
+      box-shadow: 0 6px 20px rgba(50, 29, 27, 0.28);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+    .vb-hotspot:hover { transform: translate(-50%, -50%) scale(1.06); background: #FFFFFF; }
+    .vb-hotspot-dot {
+      width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      background: var(--burgundy);
+      color: #FFF4ED;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 0 0 4px rgba(150, 61, 67, 0.22);
+    }
+    .vb-interior-bottom {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 24px;
+      z-index: 8;
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      padding: 0 16px;
+    }
+
   </style>
 </head>
 <body>
 
-  <!-- Virtual Boutique Auto-Sliding Entrance Doors -->
-  <div id="vb-door-overlay" aria-label="Enter OVIYAM Virtual Boutique">
-    <div class="vb-door-panel vb-door-left"><div class="vb-door-handle"></div></div>
-    <div class="vb-door-panel vb-door-right"><div class="vb-door-handle"></div></div>
-    <div class="vb-door-center">
-      <div class="vb-door-logo">OVIYAM</div>
-      <div class="vb-door-sub">BY A.S STUDIO</div>
-      <div class="vb-door-pill">Tap to Enter Boutique</div>
+  <!-- Cinematic Hybrid Virtual Boutique (door.png.PNG -> enter.mp4.MP4 -> interior.png.PNG) -->
+  <div id="vb-cinematic-overlay" aria-label="OVIYAM Virtual Boutique">
+    <div class="vb-stage">
+      <button type="button" id="vb-skip-btn" class="vb-skip-btn">Browse Catalog →</button>
+
+      <!-- Step 1: Exterior Door -->
+      <img id="vb-door-img" class="vb-media" src="door.png.PNG" alt="OVIYAM Boutique Entrance" />
+      <button type="button" id="vb-open-btn" class="vb-open-hotspot">Tap OPEN to Enter</button>
+
+      <!-- Step 2: Door Opening Video -->
+      <video id="vb-enter-video" class="vb-media" src="enter.mp4.MP4" playsinline muted preload="auto"></video>
+
+      <!-- Step 3: Interactive Interior Hanging Racks -->
+      <div id="vb-interior-wrap">
+        <img id="vb-interior-img" src="interior.png.PNG" alt="OVIYAM Boutique Interior" />
+        <button type="button" class="vb-hotspot" style="left: 16%; top: 50%;" data-vb-cat="Dresses">
+          <span class="vb-hotspot-dot">+</span><span>Burgundy Gowns</span>
+        </button>
+        <button type="button" class="vb-hotspot" style="left: 24%; top: 43%;" data-vb-cat="Kurta Sets">
+          <span class="vb-hotspot-dot">+</span><span>Ivory Kurta Sets</span>
+        </button>
+        <button type="button" class="vb-hotspot" style="left: 80%; top: 48%;" data-vb-cat="Dupattas">
+          <span class="vb-hotspot-dot">+</span><span>Dusty Rose Edit</span>
+        </button>
+        <button type="button" class="vb-hotspot" style="left: 88%; top: 56%;" data-vb-cat="Tops">
+          <span class="vb-hotspot-dot">+</span><span>Cream Co-Ords</span>
+        </button>
+        <div class="vb-interior-bottom">
+          <button type="button" id="vb-shop-all-btn" class="btn btn-primary" style="box-shadow:0 8px 24px rgba(0,0,0,0.28)">Explore Full Collection</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -1857,23 +2016,71 @@
         }
       }
 
+      function closeVirtualBoutique() {
+        var overlay = document.getElementById("vb-cinematic-overlay");
+        var video = document.getElementById("vb-enter-video");
+        if (video) { try { video.pause(); } catch (e) {} }
+        if (overlay) overlay.classList.remove("active");
+        sessionStorage.setItem("oviyam_vb_entered", "1");
+      }
+
       function triggerVirtualDoor(force) {
-        var overlay = document.getElementById("vb-door-overlay");
-        if (!overlay) return;
+        var overlay = document.getElementById("vb-cinematic-overlay");
+        var doorImg = document.getElementById("vb-door-img");
+        var openBtn = document.getElementById("vb-open-btn");
+        var video = document.getElementById("vb-enter-video");
+        var interior = document.getElementById("vb-interior-wrap");
+        var skipBtn = document.getElementById("vb-skip-btn");
+        var shopAllBtn = document.getElementById("vb-shop-all-btn");
+        if (!overlay || !doorImg || !video || !interior) return;
         if (!force && sessionStorage.getItem("oviyam_vb_entered")) return;
-        overlay.classList.remove("opening");
+
+        // Reset stage
+        doorImg.style.opacity = "1";
+        openBtn.style.display = "inline-flex";
+        video.style.opacity = "0";
+        video.currentTime = 0;
+        interior.classList.remove("visible");
         overlay.classList.add("active");
-        function openDoors() {
-          if (overlay.classList.contains("opening")) return;
-          overlay.classList.add("opening");
-          sessionStorage.setItem("oviyam_vb_entered", "1");
-          setTimeout(function () {
-            overlay.classList.remove("active");
-            overlay.classList.remove("opening");
-          }, 1100);
+
+        function showInterior() {
+          interior.classList.add("visible");
+          video.style.opacity = "0";
         }
-        overlay.onclick = openDoors;
-        setTimeout(openDoors, 1200);
+
+        function startEntry() {
+          openBtn.style.display = "none";
+          video.style.opacity = "1";
+          doorImg.style.opacity = "0";
+          var p = video.play();
+          if (p && p.catch) {
+            p.catch(function () {
+              // Fallback if autoplay blocked
+              showInterior();
+            });
+          }
+          // Safety fallback in case video takes too long or ends early
+          video.onended = showInterior;
+        }
+
+        openBtn.onclick = startEntry;
+        doorImg.onclick = startEntry;
+        skipBtn.onclick = closeVirtualBoutique;
+        if (shopAllBtn) {
+          shopAllBtn.onclick = function () {
+            closeVirtualBoutique();
+            state.filterCat = "All";
+            navigate("shop");
+          };
+        }
+        interior.querySelectorAll("[data-vb-cat]").forEach(function (btn) {
+          btn.onclick = function () {
+            var cat = btn.getAttribute("data-vb-cat");
+            closeVirtualBoutique();
+            state.filterCat = cat;
+            navigate("shop");
+          };
+        });
       }
 
       function renderHome() {
