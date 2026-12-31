@@ -1148,19 +1148,16 @@
 </head>
 <body>
 
-  <!-- Cinematic Hybrid Virtual Boutique (door.png.PNG -> Enter.mp4.mov -> interior.png.PNG) -->
+  <!-- Virtual Boutique (One-Tap Smooth Door Zoom -> Arch-Framed Showroom) -->
   <div id="vb-cinematic-overlay" aria-label="OVIYAM Virtual Boutique">
     <div class="vb-stage">
       <button type="button" id="vb-skip-btn" class="vb-skip-btn">Browse Catalog →</button>
 
-      <!-- Step 1: Exterior Door -->
-      <img id="vb-door-img" class="vb-media" src="door.png.PNG" alt="OVIYAM Boutique Entrance" />
+      <!-- Step 1: Exterior Door (One-Tap Smooth Zoom & Fade) -->
+      <img id="vb-door-img" class="vb-media" src="door.png.PNG" alt="OVIYAM Boutique Entrance" style="transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.55s ease;" />
       <button type="button" id="vb-open-btn" class="vb-open-hotspot">Tap OPEN to Enter</button>
 
-      <!-- Step 2: Door Opening Video -->
-      <video id="vb-enter-video" class="vb-media" src="Enter.mp4.mov" playsinline muted preload="auto"></video>
-
-      <!-- Step 3: Interactive Arch-Framed Showroom + Joystick -->
+      <!-- Step 2: Interactive Arch-Framed Showroom (Swipeable, up to 15 cards) -->
       <div id="vb-interior-wrap">
         <div class="vb-top-badge">OVIYAM BOUTIQUE</div>
         <div id="vb-world">
@@ -1168,21 +1165,12 @@
           <div class="vb-interior-scrim"></div>
         </div>
 
-        <!-- 4 Luxury Arched Showroom Display Frames -->
+        <!-- Up to 15 Luxury Arched Showroom Display Frames -->
         <div id="vb-arch-gallery" class="vb-arch-gallery" aria-label="Featured Boutique Displays"></div>
 
-        <!-- Bottom HUD: Walk Joystick + Explore Button -->
-        <div class="vb-hud-bar">
-          <div class="vb-joystick-wrap">
-            <div id="vb-joystick-base" class="vb-joystick-base" aria-label="Walk Joystick">
-              <div id="vb-joystick-knob" class="vb-joystick-knob"></div>
-            </div>
-            <span class="vb-joystick-label">Walk · Pan</span>
-          </div>
-          <div class="vb-hud-actions">
-            <button type="button" id="vb-reset-view-btn" class="vb-reset-btn">Reset View</button>
-            <button type="button" id="vb-shop-all-btn" class="btn btn-primary btn-sm" style="box-shadow:0 8px 24px rgba(0,0,0,0.34)">Explore All</button>
-          </div>
+        <!-- Bottom Action Bar (No Joystick) -->
+        <div class="vb-hud-bar" style="justify-content:center;">
+          <button type="button" id="vb-shop-all-btn" class="btn btn-primary btn-sm" style="box-shadow:0 8px 24px rgba(0,0,0,0.34)">Explore Full Collection</button>
         </div>
       </div>
     </div>
@@ -1896,8 +1884,8 @@
           </div>
 
           <div style="border-top:1px solid var(--border);padding-top:14px;margin-top:8px">
-            <p class="section-kicker" style="margin-bottom:4px">Virtual Boutique Racks (4 Slots)</p>
-            <p class="muted" style="font-size:12px;margin-bottom:12px">Assign a real product to each hanger slot on the boutique interior. If set to Preset / Out of Stock, tapping it shows "Out of Stock" with a WhatsApp restock alert button.</p>
+            <p class="section-kicker" style="margin-bottom:4px">Virtual Boutique Arch Cards (Up to 15 Slots)</p>
+            <p class="muted" style="font-size:12px;margin-bottom:12px">Assign a real product to each arched display card (up to 15). Empty slots stay hidden automatically. Set a slot to "Out of Stock" to show a WhatsApp restock alert button.</p>
             <div id="admin-vb-slots" style="display:flex;flex-direction:column;gap:10px"></div>
           </div>
 
@@ -2312,17 +2300,28 @@
         }
       }
 
-      var DEFAULT_VB_SLOTS = [
-        { label: "Burgundy Gowns", productId: "", inStock: false, fallbackCat: "Dresses" },
-        { label: "Ivory Kurta Sets", productId: "", inStock: false, fallbackCat: "Kurta Sets" },
-        { label: "Dusty Rose Edit", productId: "", inStock: false, fallbackCat: "Dupattas" },
-        { label: "Cream Co-Ords", productId: "", inStock: false, fallbackCat: "Tops" }
-      ];
+      var MAX_VB_SLOTS = 15;
+      var DEFAULT_VB_SLOTS = [];
+      for (var _vi = 0; _vi < MAX_VB_SLOTS; _vi++) {
+        DEFAULT_VB_SLOTS.push({ label: "Display " + (_vi + 1), productId: "", inStock: true, fallbackCat: "Dresses" });
+      }
 
       function getVbSlots() {
         var s = state.settings.vbSlots;
-        if (Array.isArray(s) && s.length === 4) return s;
-        return DEFAULT_VB_SLOTS.map(function (d) { return Object.assign({}, d); });
+        var out = [];
+        for (var i = 0; i < MAX_VB_SLOTS; i++) {
+          if (Array.isArray(s) && s[i] && typeof s[i] === "object") {
+            out.push({
+              label: s[i].label || ("Display " + (i + 1)),
+              productId: s[i].productId || "",
+              inStock: s[i].inStock !== false,
+              fallbackCat: s[i].fallbackCat || "Dresses"
+            });
+          } else {
+            out.push(Object.assign({}, DEFAULT_VB_SLOTS[i]));
+          }
+        }
+        return out;
       }
 
       function renderVbHotspots() {
@@ -2407,102 +2406,23 @@
         }
       }
 
-      // Smooth Virtual Joystick for walking forward/back (zoom) & panning left/right
-      var vbWalk = { x: 0, y: 0, scale: 1 };
-      var vbJoyRaf = null;
-      function applyVbWorldTransform() {
-        var world = document.getElementById("vb-world");
-        if (!world) return;
-        world.style.transform = "translate3d(" + vbWalk.x.toFixed(1) + "px, " + vbWalk.y.toFixed(1) + "px, 0) scale(" + vbWalk.scale.toFixed(3) + ")";
-      }
-      function initVbJoystick() {
-        var base = document.getElementById("vb-joystick-base");
-        var knob = document.getElementById("vb-joystick-knob");
-        var resetBtn = document.getElementById("vb-reset-view-btn");
-        var gallery = document.getElementById("vb-arch-gallery");
-        if (!base || !knob || base.dataset.bound === "1") return;
-        base.dataset.bound = "1";
-
-        var active = false;
-        var dx = 0, dy = 0;
-        var maxR = 24;
-
-        function step() {
-          if (!active) return;
-          // Pan background left/right & scroll arch gallery gently
-          vbWalk.x = Math.max(-70, Math.min(70, vbWalk.x - dx * 0.14));
-          vbWalk.y = Math.max(-28, Math.min(28, vbWalk.y - dy * 0.06));
-          vbWalk.scale = Math.max(1, Math.min(1.28, vbWalk.scale - dy * 0.00055));
-          applyVbWorldTransform();
-          if (gallery && Math.abs(dx) > 4) {
-            gallery.scrollLeft += dx * 0.22;
-          }
-          vbJoyRaf = requestAnimationFrame(step);
-        }
-
-        function updatePos(clientX, clientY) {
-          var r = base.getBoundingClientRect();
-          var cx = r.left + r.width / 2;
-          var cy = r.top + r.height / 2;
-          var vx = clientX - cx;
-          var vy = clientY - cy;
-          var dist = Math.hypot(vx, vy);
-          if (dist > maxR) {
-            vx = (vx / dist) * maxR;
-            vy = (vy / dist) * maxR;
-          }
-          dx = vx; dy = vy;
-          knob.style.transform = "translate3d(" + vx.toFixed(1) + "px, " + vy.toFixed(1) + "px, 0)";
-        }
-
-        function endDrag() {
-          active = false;
-          dx = 0; dy = 0;
-          knob.style.transform = "translate3d(0, 0, 0)";
-          if (vbJoyRaf) cancelAnimationFrame(vbJoyRaf);
-        }
-
-        base.addEventListener("pointerdown", function (e) {
-          active = true;
-          base.setPointerCapture(e.pointerId);
-          updatePos(e.clientX, e.clientY);
-          vbJoyRaf = requestAnimationFrame(step);
-        });
-        base.addEventListener("pointermove", function (e) {
-          if (!active) return;
-          updatePos(e.clientX, e.clientY);
-        });
-        base.addEventListener("pointerup", endDrag);
-        base.addEventListener("pointercancel", endDrag);
-
-        if (resetBtn) {
-          resetBtn.onclick = function () {
-            vbWalk = { x: 0, y: 0, scale: 1 };
-            applyVbWorldTransform();
-            if (gallery) gallery.scrollTo({ left: 0, behavior: "smooth" });
-          };
-        }
-      }
-
       function renderAdminVbSlots() {
         var container = document.getElementById("admin-vb-slots");
         if (!container) return;
         var slots = getVbSlots();
-        var slotNames = ["Slot 1 · Left Front", "Slot 2 · Left Second", "Slot 3 · Right First", "Slot 4 · Right Second"];
-        var prodOpts = '<option value="">— Preset Display (No Product Linked) —</option>' +
+        var prodOpts = '<option value="">— Empty (Hidden in Boutique) —</option>' +
           state.products.map(function (p) {
             return '<option value="' + p.id + '">' + p.name + ' (' + inr(p.price) + ')</option>';
           }).join("");
 
         container.innerHTML = slots.map(function (slot, idx) {
-          return '<div class="card-box" style="padding:12px;display:flex;flex-direction:column;gap:8px;background:var(--cream)">' +
+          return '<div class="card-box" style="padding:10px 12px;display:flex;flex-direction:column;gap:8px;background:var(--cream)">' +
             '<div style="display:flex;justify-content:space-between;align-items:center">' +
-            '<strong style="font-size:12px;color:var(--burgundy)">' + slotNames[idx] + '</strong>' +
-            '<select class="select" data-vb-status="' + idx + '" style="width:auto;height:34px;font-size:11px;padding:0 8px">' +
-            '<option value="in"' + (slot.inStock ? ' selected' : '') + '>In Stock</option>' +
-            '<option value="out"' + (!slot.inStock ? ' selected' : '') + '>Out of Stock</option>' +
+            '<strong style="font-size:12px;color:var(--burgundy)">Arch Card ' + (idx + 1) + '</strong>' +
+            '<select class="select" data-vb-status="' + idx + '" style="width:auto;height:32px;font-size:11px;padding:0 8px">' +
+            '<option value="in"' + (slot.inStock !== false ? ' selected' : '') + '>In Stock</option>' +
+            '<option value="out"' + (slot.inStock === false ? ' selected' : '') + '>Out of Stock</option>' +
             '</select></div>' +
-            '<input class="input" data-vb-label="' + idx + '" value="' + (slot.label || DEFAULT_VB_SLOTS[idx].label).replace(/"/g, '&quot;') + '" placeholder="Preset label (e.g. Burgundy Gown)" style="height:40px;font-size:13px" />' +
             '<select class="select" data-vb-prod="' + idx + '" style="height:40px;font-size:13px">' + prodOpts + '</select>' +
             '</div>';
         }).join("");
@@ -2515,8 +2435,6 @@
 
       function closeVirtualBoutique() {
         var overlay = document.getElementById("vb-cinematic-overlay");
-        var video = document.getElementById("vb-enter-video");
-        if (video) { try { video.pause(); } catch (e) {} }
         if (overlay) overlay.classList.remove("active");
         sessionStorage.setItem("oviyam_vb_entered", "1");
       }
@@ -2525,44 +2443,41 @@
         var overlay = document.getElementById("vb-cinematic-overlay");
         var doorImg = document.getElementById("vb-door-img");
         var openBtn = document.getElementById("vb-open-btn");
-        var video = document.getElementById("vb-enter-video");
         var interior = document.getElementById("vb-interior-wrap");
         var skipBtn = document.getElementById("vb-skip-btn");
         var shopAllBtn = document.getElementById("vb-shop-all-btn");
-        if (!overlay || !doorImg || !video || !interior) return;
+        if (!overlay || !doorImg || !interior) return;
         if (!force && sessionStorage.getItem("oviyam_vb_entered")) return;
 
         // Reset stage
+        doorImg.style.transform = "scale(1)";
         doorImg.style.opacity = "1";
-        openBtn.style.display = "inline-flex";
-        video.style.opacity = "0";
-        video.currentTime = 0;
+        doorImg.style.pointerEvents = "auto";
+        if (openBtn) {
+          openBtn.style.display = "inline-flex";
+          openBtn.style.opacity = "1";
+        }
         interior.classList.remove("visible");
         overlay.classList.add("active");
 
-        function showInterior() {
-          interior.classList.add("visible");
-          video.style.opacity = "0";
-        }
-
+        var entering = false;
         function startEntry() {
-          openBtn.style.display = "none";
-          video.style.opacity = "1";
-          doorImg.style.opacity = "0";
-          var p = video.play();
-          if (p && p.catch) {
-            p.catch(function () {
-              // Fallback if autoplay blocked
-              showInterior();
-            });
+          if (entering) return;
+          entering = true;
+          if (openBtn) {
+            openBtn.style.opacity = "0";
+            openBtn.style.display = "none";
           }
-          // Safety fallback in case video takes too long or ends early
-          video.onended = showInterior;
+          doorImg.style.pointerEvents = "none";
+          // Smooth CSS Zoom + Cross-Fade straight into the boutique interior
+          doorImg.style.transform = "scale(1.18)";
+          doorImg.style.opacity = "0";
+          interior.classList.add("visible");
         }
 
-        openBtn.onclick = startEntry;
+        if (openBtn) openBtn.onclick = startEntry;
         doorImg.onclick = startEntry;
-        skipBtn.onclick = closeVirtualBoutique;
+        if (skipBtn) skipBtn.onclick = closeVirtualBoutique;
         if (shopAllBtn) {
           shopAllBtn.onclick = function () {
             closeVirtualBoutique();
@@ -2571,7 +2486,6 @@
           };
         }
         renderVbHotspots();
-        initVbJoystick();
       }
 
       function renderHome() {
@@ -3136,7 +3050,7 @@
         var slotContainer = document.getElementById("admin-vb-slots");
         if (slotContainer) {
           var updatedSlots = [];
-          for (var si = 0; si < 4; si++) {
+          for (var si = 0; si < MAX_VB_SLOTS; si++) {
             var lblEl = slotContainer.querySelector('[data-vb-label="' + si + '"]');
             var prodEl = slotContainer.querySelector('[data-vb-prod="' + si + '"]');
             var stEl = slotContainer.querySelector('[data-vb-status="' + si + '"]');
