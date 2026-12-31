@@ -943,8 +943,8 @@
       position: absolute;
       left: 0;
       right: 0;
-      top: 50%;
-      transform: translateY(-48%);
+      top: 58%;
+      transform: translateY(-46%);
       z-index: 6;
       display: flex;
       gap: 14px;
@@ -2325,27 +2325,38 @@
         return DEFAULT_VB_SLOTS.map(function (d) { return Object.assign({}, d); });
       }
 
-      var VB_PRESET_IMGS = [
-        "https://images.unsplash.com/photo-1595777457583-95e059d581b8?auto=format&fit=crop&w=600&q=80",
-        "https://images.unsplash.com/photo-1583391733956-3750e0ff4e8b?auto=format&fit=crop&w=600&q=80",
-        "https://images.unsplash.com/photo-1566174053879-31528523f8ae?auto=format&fit=crop&w=600&q=80",
-        "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=600&q=80"
-      ];
-
       function renderVbHotspots() {
         var gallery = document.getElementById("vb-arch-gallery");
         if (!gallery) return;
         var slots = getVbSlots();
 
-        gallery.innerHTML = slots.map(function (slot, idx) {
-          var prod = null;
-          if (slot.productId) {
-            prod = state.products.find(function (p) { return String(p.id) === String(slot.productId); }) || null;
+        // Build list from real linked products ONLY (no preset/dummy images)
+        var displayItems = [];
+        slots.forEach(function (slot) {
+          if (!slot || !slot.productId) return;
+          var prod = state.products.find(function (p) { return String(p.id) === String(slot.productId); });
+          if (prod) {
+            displayItems.push({ prod: prod, inStock: slot.inStock !== false });
           }
-          // Fix: if a real product is linked, treat it as in stock unless explicitly marked out of stock
-          var isAvailable = Boolean(prod && slot.inStock !== false);
-          var displayTitle = prod ? prod.name : (slot.label || DEFAULT_VB_SLOTS[idx].label);
-          var imgSrc = (prod && prod.images && prod.images[0]) ? prod.images[0] : VB_PRESET_IMGS[idx % VB_PRESET_IMGS.length];
+        });
+
+        // If no slots are linked yet, automatically display all real store products
+        if (!displayItems.length && Array.isArray(state.products) && state.products.length) {
+          displayItems = state.products.map(function (prod) {
+            return { prod: prod, inStock: true };
+          });
+        }
+
+        if (!displayItems.length) {
+          gallery.innerHTML = '<div style="padding:18px 22px;border-radius:12px;background:rgba(255,244,237,0.92);color:#321D1B;font-size:13px;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,0.2)">No products available in store yet.</div>';
+          return;
+        }
+
+        gallery.innerHTML = displayItems.map(function (item, idx) {
+          var prod = item.prod;
+          var isAvailable = Boolean(item.inStock);
+          var displayTitle = prod.name || "OVIYAM Piece";
+          var imgSrc = (prod.images && prod.images[0]) ? prod.images[0] : "";
           var statusText = isAvailable ? "In Stock" : "Out of Stock";
           var priceText = isAvailable ? inr(prod.price) : "Tap to Notify";
 
@@ -2366,12 +2377,13 @@
         gallery.querySelectorAll("[data-vb-card]").forEach(function (card) {
           card.onclick = function () {
             var idx = Number(card.getAttribute("data-vb-card"));
-            var slot = slots[idx];
-            var prod = (slot && slot.productId) ? state.products.find(function (p) { return String(p.id) === String(slot.productId); }) : null;
-            var isAvailable = Boolean(prod && slot.inStock !== false);
-            var displayTitle = prod ? prod.name : ((slot && slot.label) || DEFAULT_VB_SLOTS[idx].label);
+            var item = displayItems[idx];
+            if (!item || !item.prod) return;
+            var prod = item.prod;
+            var isAvailable = Boolean(item.inStock);
+            var displayTitle = prod.name || "OVIYAM Piece";
 
-            if (isAvailable && prod) {
+            if (isAvailable) {
               closeVirtualBoutique();
               openPDP(prod.id);
             } else {
