@@ -915,6 +915,235 @@
       margin-bottom: 10px;
     }
 
+
+    /* === VIRTUAL BOUTIQUE: ARCH-FRAMED SHOWROOM + JOYSTICK === */
+    #vb-world {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      transform-origin: center center;
+      will-change: transform;
+      transition: transform 0.12s ease-out;
+    }
+    #vb-interior-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      filter: brightness(0.95);
+    }
+    .vb-interior-scrim {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 45%, rgba(255,244,237,0.06) 0%, rgba(30,16,14,0.34) 100%);
+      pointer-events: none;
+    }
+    .vb-arch-gallery {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 50%;
+      transform: translateY(-48%);
+      z-index: 6;
+      display: flex;
+      gap: 14px;
+      padding: 18px 20px 14px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      align-items: flex-end;
+      justify-content: safe center;
+    }
+    .vb-arch-gallery::-webkit-scrollbar { display: none; }
+    .vb-arch-card {
+      flex: 0 0 156px;
+      scroll-snap-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      -webkit-tap-highlight-color: transparent;
+    }
+    @media (min-width: 768px) {
+      .vb-arch-card { flex: 0 0 190px; }
+    }
+    .vb-arch-card:active, .vb-arch-card:hover {
+      transform: translateY(-6px) scale(1.03);
+    }
+    .vb-arch-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 3 / 4.2;
+      padding: 6px;
+      border-radius: 999px 999px 14px 14px;
+      background: linear-gradient(145deg, #F4DEC0 0%, #C9A16B 45%, #8E6C3E 100%);
+      box-shadow: 0 14px 32px rgba(26, 14, 12, 0.48), inset 0 1px 2px rgba(255,255,255,0.65);
+    }
+    .vb-arch-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 999px 999px 9px 9px;
+      overflow: hidden;
+      background: var(--cream);
+      border: 2px solid #FFF4ED;
+    }
+    .vb-arch-inner img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+      display: block;
+    }
+    .vb-arch-status {
+      position: absolute;
+      bottom: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      background: rgba(120, 49, 57, 0.92);
+      color: #FFF4ED;
+      border: 1px solid rgba(244, 222, 192, 0.65);
+      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+    }
+    .vb-arch-card.oos .vb-arch-status {
+      background: rgba(50, 29, 27, 0.88);
+      color: #EBD7CB;
+    }
+    .vb-arch-card.oos .vb-arch-inner img {
+      filter: grayscale(0.28) brightness(0.86);
+    }
+    .vb-arch-plaque {
+      margin-top: 8px;
+      width: 100%;
+      background: rgba(255, 244, 237, 0.94);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(201, 161, 107, 0.55);
+      border-radius: 8px;
+      padding: 6px 8px;
+      text-align: center;
+      box-shadow: 0 6px 16px rgba(26, 14, 12, 0.25);
+    }
+    .vb-arch-name {
+      font-family: var(--serif);
+      font-size: 13px;
+      font-weight: 600;
+      color: #321D1B;
+      line-height: 1.15;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .vb-arch-price {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--burgundy);
+      margin-top: 2px;
+    }
+    .vb-arch-card.oos .vb-arch-price {
+      color: #806A65;
+    }
+
+    /* Bottom Control Bar: Joystick + Explore Button */
+    .vb-hud-bar {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 20px;
+      z-index: 10;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      padding: 0 18px;
+      pointer-events: none;
+    }
+    .vb-hud-bar > * { pointer-events: auto; }
+    .vb-joystick-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .vb-joystick-base {
+      position: relative;
+      width: 78px;
+      height: 78px;
+      border-radius: 999px;
+      background: rgba(50, 29, 27, 0.52);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1.5px solid rgba(244, 222, 192, 0.65);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.35), inset 0 0 12px rgba(255,244,237,0.12);
+      touch-action: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .vb-joystick-knob {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      background: linear-gradient(145deg, #F4DEC0, #C9A16B);
+      border: 2px solid #783139;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+      transform: translate3d(0, 0, 0);
+      pointer-events: none;
+      transition: transform 0.08s ease-out;
+    }
+    .vb-joystick-label {
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: #FFF4ED;
+      text-shadow: 0 2px 6px rgba(0,0,0,0.65);
+    }
+    .vb-hud-actions {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+    }
+    .vb-reset-btn {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(50, 29, 27, 0.62);
+      backdrop-filter: blur(6px);
+      color: #FFF4ED;
+      border: 1px solid rgba(244, 222, 192, 0.45);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+    .vb-top-badge {
+      position: absolute;
+      top: 18px;
+      left: 16px;
+      z-index: 10;
+      padding: 7px 13px;
+      border-radius: 999px;
+      background: rgba(50, 29, 27, 0.62);
+      backdrop-filter: blur(6px);
+      color: #FFF4ED;
+      border: 1px solid rgba(244, 222, 192, 0.45);
+      font-family: var(--serif);
+      font-size: 13px;
+      letter-spacing: 0.18em;
+    }
+
   </style>
 </head>
 <body>
@@ -931,23 +1160,29 @@
       <!-- Step 2: Door Opening Video -->
       <video id="vb-enter-video" class="vb-media" src="Enter.mp4.mov" playsinline muted preload="auto"></video>
 
-      <!-- Step 3: Interactive Interior Hanging Racks -->
+      <!-- Step 3: Interactive Arch-Framed Showroom + Joystick -->
       <div id="vb-interior-wrap">
-        <img id="vb-interior-img" src="interior.png.PNG" alt="OVIYAM Boutique Interior" />
-        <button type="button" id="vb-slot-btn-0" class="vb-hotspot" style="left: 16%; top: 50%;" data-vb-slot="0">
-          <span class="vb-hotspot-dot">+</span><span class="vb-slot-label">Burgundy Gowns</span>
-        </button>
-        <button type="button" id="vb-slot-btn-1" class="vb-hotspot" style="left: 24%; top: 43%;" data-vb-slot="1">
-          <span class="vb-hotspot-dot">+</span><span class="vb-slot-label">Ivory Kurta Sets</span>
-        </button>
-        <button type="button" id="vb-slot-btn-2" class="vb-hotspot" style="left: 80%; top: 48%;" data-vb-slot="2">
-          <span class="vb-hotspot-dot">+</span><span class="vb-slot-label">Dusty Rose Edit</span>
-        </button>
-        <button type="button" id="vb-slot-btn-3" class="vb-hotspot" style="left: 88%; top: 56%;" data-vb-slot="3">
-          <span class="vb-hotspot-dot">+</span><span class="vb-slot-label">Cream Co-Ords</span>
-        </button>
-        <div class="vb-interior-bottom">
-          <button type="button" id="vb-shop-all-btn" class="btn btn-primary" style="box-shadow:0 8px 24px rgba(0,0,0,0.28)">Explore Full Collection</button>
+        <div class="vb-top-badge">OVIYAM BOUTIQUE</div>
+        <div id="vb-world">
+          <img id="vb-interior-img" src="interior.png.PNG" alt="OVIYAM Boutique Interior" />
+          <div class="vb-interior-scrim"></div>
+        </div>
+
+        <!-- 4 Luxury Arched Showroom Display Frames -->
+        <div id="vb-arch-gallery" class="vb-arch-gallery" aria-label="Featured Boutique Displays"></div>
+
+        <!-- Bottom HUD: Walk Joystick + Explore Button -->
+        <div class="vb-hud-bar">
+          <div class="vb-joystick-wrap">
+            <div id="vb-joystick-base" class="vb-joystick-base" aria-label="Walk Joystick">
+              <div id="vb-joystick-knob" class="vb-joystick-knob"></div>
+            </div>
+            <span class="vb-joystick-label">Walk · Pan</span>
+          </div>
+          <div class="vb-hud-actions">
+            <button type="button" id="vb-reset-view-btn" class="vb-reset-btn">Reset View</button>
+            <button type="button" id="vb-shop-all-btn" class="btn btn-primary btn-sm" style="box-shadow:0 8px 24px rgba(0,0,0,0.34)">Explore All</button>
+          </div>
         </div>
       </div>
     </div>
@@ -1810,6 +2045,7 @@
               state.settings = Object.assign({}, state.settings, data);
               try { localStorage.setItem("oviyam_v2_settings", JSON.stringify(state.settings)); } catch (e) {}
               applyStoreSettings();
+              renderVbHotspots();
             }
           }
         }, function (err) { console.warn("Settings listener error:", err); });
@@ -1835,6 +2071,7 @@
               localStorage.setItem("oviyam_products", JSON.stringify(state.products));
             } catch (e) {}
             renderHome();
+            renderVbHotspots();
             if (state.page === "shop") renderShop();
             if (document.getElementById("admin-portal-modal").classList.contains("open")) {
               renderAdminInventory();
@@ -2088,27 +2325,56 @@
         return DEFAULT_VB_SLOTS.map(function (d) { return Object.assign({}, d); });
       }
 
+      var VB_PRESET_IMGS = [
+        "https://images.unsplash.com/photo-1595777457583-95e059d581b8?auto=format&fit=crop&w=600&q=80",
+        "https://images.unsplash.com/photo-1583391733956-3750e0ff4e8b?auto=format&fit=crop&w=600&q=80",
+        "https://images.unsplash.com/photo-1566174053879-31528523f8ae?auto=format&fit=crop&w=600&q=80",
+        "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=600&q=80"
+      ];
+
       function renderVbHotspots() {
+        var gallery = document.getElementById("vb-arch-gallery");
+        if (!gallery) return;
         var slots = getVbSlots();
-        slots.forEach(function (slot, idx) {
-          var btn = document.getElementById("vb-slot-btn-" + idx);
-          if (!btn) return;
-          var labelEl = btn.querySelector(".vb-slot-label");
-          var prod = slot.productId ? state.products.find(function (p) { return p.id === slot.productId; }) : null;
-          var isAvailable = Boolean(prod && slot.inStock);
-          var displayTitle = prod ? prod.name : (slot.label || DEFAULT_VB_SLOTS[idx].label);
 
-          btn.classList.toggle("oos", !isAvailable);
-          if (labelEl) {
-            labelEl.textContent = isAvailable ? displayTitle : (displayTitle + " · Out of Stock");
+        gallery.innerHTML = slots.map(function (slot, idx) {
+          var prod = null;
+          if (slot.productId) {
+            prod = state.products.find(function (p) { return String(p.id) === String(slot.productId); }) || null;
           }
+          // Fix: if a real product is linked, treat it as in stock unless explicitly marked out of stock
+          var isAvailable = Boolean(prod && slot.inStock !== false);
+          var displayTitle = prod ? prod.name : (slot.label || DEFAULT_VB_SLOTS[idx].label);
+          var imgSrc = (prod && prod.images && prod.images[0]) ? prod.images[0] : VB_PRESET_IMGS[idx % VB_PRESET_IMGS.length];
+          var statusText = isAvailable ? "In Stock" : "Out of Stock";
+          var priceText = isAvailable ? inr(prod.price) : "Tap to Notify";
 
-          btn.onclick = function () {
+          return '<div class="vb-arch-card' + (isAvailable ? '' : ' oos') + '" data-vb-card="' + idx + '" role="button" tabindex="0">' +
+            '<div class="vb-arch-frame">' +
+              '<div class="vb-arch-inner">' +
+                '<img src="' + imgSrc + '" alt="' + displayTitle.replace(/"/g, '&quot;') + '" loading="lazy" />' +
+                '<span class="vb-arch-status">' + statusText + '</span>' +
+              '</div>' +
+            '</div>' +
+            '<div class="vb-arch-plaque">' +
+              '<div class="vb-arch-name">' + displayTitle + '</div>' +
+              '<div class="vb-arch-price">' + priceText + '</div>' +
+            '</div>' +
+          '</div>';
+        }).join("");
+
+        gallery.querySelectorAll("[data-vb-card]").forEach(function (card) {
+          card.onclick = function () {
+            var idx = Number(card.getAttribute("data-vb-card"));
+            var slot = slots[idx];
+            var prod = (slot && slot.productId) ? state.products.find(function (p) { return String(p.id) === String(slot.productId); }) : null;
+            var isAvailable = Boolean(prod && slot.inStock !== false);
+            var displayTitle = prod ? prod.name : ((slot && slot.label) || DEFAULT_VB_SLOTS[idx].label);
+
             if (isAvailable && prod) {
               closeVirtualBoutique();
               openPDP(prod.id);
             } else {
-              // Show Out of Stock modal with WhatsApp Notify Me button
               var modal = document.getElementById("vb-oos-modal");
               var titleEl = document.getElementById("vb-oos-title");
               var waBtn = document.getElementById("vb-oos-wa-btn");
@@ -2120,10 +2386,88 @@
             }
           };
         });
+
         var oosClose = document.getElementById("vb-oos-close-btn");
         if (oosClose) {
           oosClose.onclick = function () {
             document.getElementById("vb-oos-modal").classList.remove("open");
+          };
+        }
+      }
+
+      // Smooth Virtual Joystick for walking forward/back (zoom) & panning left/right
+      var vbWalk = { x: 0, y: 0, scale: 1 };
+      var vbJoyRaf = null;
+      function applyVbWorldTransform() {
+        var world = document.getElementById("vb-world");
+        if (!world) return;
+        world.style.transform = "translate3d(" + vbWalk.x.toFixed(1) + "px, " + vbWalk.y.toFixed(1) + "px, 0) scale(" + vbWalk.scale.toFixed(3) + ")";
+      }
+      function initVbJoystick() {
+        var base = document.getElementById("vb-joystick-base");
+        var knob = document.getElementById("vb-joystick-knob");
+        var resetBtn = document.getElementById("vb-reset-view-btn");
+        var gallery = document.getElementById("vb-arch-gallery");
+        if (!base || !knob || base.dataset.bound === "1") return;
+        base.dataset.bound = "1";
+
+        var active = false;
+        var dx = 0, dy = 0;
+        var maxR = 24;
+
+        function step() {
+          if (!active) return;
+          // Pan background left/right & scroll arch gallery gently
+          vbWalk.x = Math.max(-70, Math.min(70, vbWalk.x - dx * 0.14));
+          vbWalk.y = Math.max(-28, Math.min(28, vbWalk.y - dy * 0.06));
+          vbWalk.scale = Math.max(1, Math.min(1.28, vbWalk.scale - dy * 0.00055));
+          applyVbWorldTransform();
+          if (gallery && Math.abs(dx) > 4) {
+            gallery.scrollLeft += dx * 0.22;
+          }
+          vbJoyRaf = requestAnimationFrame(step);
+        }
+
+        function updatePos(clientX, clientY) {
+          var r = base.getBoundingClientRect();
+          var cx = r.left + r.width / 2;
+          var cy = r.top + r.height / 2;
+          var vx = clientX - cx;
+          var vy = clientY - cy;
+          var dist = Math.hypot(vx, vy);
+          if (dist > maxR) {
+            vx = (vx / dist) * maxR;
+            vy = (vy / dist) * maxR;
+          }
+          dx = vx; dy = vy;
+          knob.style.transform = "translate3d(" + vx.toFixed(1) + "px, " + vy.toFixed(1) + "px, 0)";
+        }
+
+        function endDrag() {
+          active = false;
+          dx = 0; dy = 0;
+          knob.style.transform = "translate3d(0, 0, 0)";
+          if (vbJoyRaf) cancelAnimationFrame(vbJoyRaf);
+        }
+
+        base.addEventListener("pointerdown", function (e) {
+          active = true;
+          base.setPointerCapture(e.pointerId);
+          updatePos(e.clientX, e.clientY);
+          vbJoyRaf = requestAnimationFrame(step);
+        });
+        base.addEventListener("pointermove", function (e) {
+          if (!active) return;
+          updatePos(e.clientX, e.clientY);
+        });
+        base.addEventListener("pointerup", endDrag);
+        base.addEventListener("pointercancel", endDrag);
+
+        if (resetBtn) {
+          resetBtn.onclick = function () {
+            vbWalk = { x: 0, y: 0, scale: 1 };
+            applyVbWorldTransform();
+            if (gallery) gallery.scrollTo({ left: 0, behavior: "smooth" });
           };
         }
       }
@@ -2215,6 +2559,7 @@
           };
         }
         renderVbHotspots();
+        initVbJoystick();
       }
 
       function renderHome() {
