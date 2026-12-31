@@ -884,6 +884,37 @@
       padding: 0 16px;
     }
 
+
+    /* === VIRTUAL BOUTIQUE RACK HOTSPOTS (Admin-Controlled + Out of Stock Fallback) === */
+    .vb-hotspot.oos {
+      background: rgba(50, 29, 27, 0.88);
+      color: #FFF4ED;
+      border-color: rgba(244, 222, 192, 0.55);
+    }
+    .vb-hotspot.oos .vb-hotspot-dot {
+      background: #806A65;
+      color: #FFF4ED;
+      box-shadow: 0 0 0 4px rgba(128, 106, 101, 0.25);
+    }
+    #vb-oos-modal .modal-card {
+      max-width: 380px;
+      text-align: center;
+      padding: 28px 22px;
+    }
+    .vb-oos-pill {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: var(--cream);
+      border: 1px solid var(--border);
+      color: var(--burgundy);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
   </style>
 </head>
 <body>
@@ -903,17 +934,17 @@
       <!-- Step 3: Interactive Interior Hanging Racks -->
       <div id="vb-interior-wrap">
         <img id="vb-interior-img" src="interior.png.PNG" alt="OVIYAM Boutique Interior" />
-        <button type="button" class="vb-hotspot" style="left: 16%; top: 50%;" data-vb-cat="Dresses">
-          <span class="vb-hotspot-dot">+</span><span>Burgundy Gowns</span>
+        <button type="button" id="vb-slot-btn-0" class="vb-hotspot" style="left: 16%; top: 50%;" data-vb-slot="0">
+          <span class="vb-hotspot-dot">+</span><span class="vb-slot-label">Burgundy Gowns</span>
         </button>
-        <button type="button" class="vb-hotspot" style="left: 24%; top: 43%;" data-vb-cat="Kurta Sets">
-          <span class="vb-hotspot-dot">+</span><span>Ivory Kurta Sets</span>
+        <button type="button" id="vb-slot-btn-1" class="vb-hotspot" style="left: 24%; top: 43%;" data-vb-slot="1">
+          <span class="vb-hotspot-dot">+</span><span class="vb-slot-label">Ivory Kurta Sets</span>
         </button>
-        <button type="button" class="vb-hotspot" style="left: 80%; top: 48%;" data-vb-cat="Dupattas">
-          <span class="vb-hotspot-dot">+</span><span>Dusty Rose Edit</span>
+        <button type="button" id="vb-slot-btn-2" class="vb-hotspot" style="left: 80%; top: 48%;" data-vb-slot="2">
+          <span class="vb-hotspot-dot">+</span><span class="vb-slot-label">Dusty Rose Edit</span>
         </button>
-        <button type="button" class="vb-hotspot" style="left: 88%; top: 56%;" data-vb-cat="Tops">
-          <span class="vb-hotspot-dot">+</span><span>Cream Co-Ords</span>
+        <button type="button" id="vb-slot-btn-3" class="vb-hotspot" style="left: 88%; top: 56%;" data-vb-slot="3">
+          <span class="vb-hotspot-dot">+</span><span class="vb-slot-label">Cream Co-Ords</span>
         </button>
         <div class="vb-interior-bottom">
           <button type="button" id="vb-shop-all-btn" class="btn btn-primary" style="box-shadow:0 8px 24px rgba(0,0,0,0.28)">Explore Full Collection</button>
@@ -922,6 +953,22 @@
     </div>
   </div>
 
+
+
+  <!-- Virtual Boutique Out of Stock Modal -->
+  <div id="vb-oos-modal" class="overlay" style="z-index:220">
+    <div class="modal-card">
+      <div class="vb-oos-pill">Out of Stock</div>
+      <h3 id="vb-oos-title" class="serif" style="font-size:26px;color:var(--text);margin-bottom:6px">Piece Currently Sold Out</h3>
+      <p id="vb-oos-desc" class="muted" style="font-size:13px;margin-bottom:20px;line-height:1.6">
+        This boutique display piece is currently out of stock. Tap below to get notified on WhatsApp as soon as it restocks!
+      </p>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <a id="vb-oos-wa-btn" href="#" target="_blank" class="btn btn-primary btn-block">Notify Me on WhatsApp</a>
+        <button type="button" id="vb-oos-close-btn" class="btn btn-outline btn-block">Back to Boutique</button>
+      </div>
+    </div>
+  </div>
 
   <!-- Announcement Bar -->
   <div id="top-announce-bar" class="announce">Complimentary Shipping on Orders Above ₹2,999 · COD (₹100 Advance)</div>
@@ -1613,6 +1660,12 @@
             </div>
           </div>
 
+          <div style="border-top:1px solid var(--border);padding-top:14px;margin-top:8px">
+            <p class="section-kicker" style="margin-bottom:4px">Virtual Boutique Racks (4 Slots)</p>
+            <p class="muted" style="font-size:12px;margin-bottom:12px">Assign a real product to each hanger slot on the boutique interior. If set to Preset / Out of Stock, tapping it shows "Out of Stock" with a WhatsApp restock alert button.</p>
+            <div id="admin-vb-slots" style="display:flex;flex-direction:column;gap:10px"></div>
+          </div>
+
           <button id="save-storefront-btn" class="btn btn-primary btn-block" type="button" style="margin-top:8px">Save Storefront Changes</button>
         </div>
       </div>
@@ -1853,7 +1906,13 @@
           freeShipThreshold: 2999,
           heroImg: "",
           promoImg: "",
-          storeLayout: "classic"
+          storeLayout: "classic",
+          vbSlots: [
+            { label: "Burgundy Gowns", productId: "", inStock: false, fallbackCat: "Dresses" },
+            { label: "Ivory Kurta Sets", productId: "", inStock: false, fallbackCat: "Kurta Sets" },
+            { label: "Dusty Rose Edit", productId: "", inStock: false, fallbackCat: "Dupattas" },
+            { label: "Cream Co-Ords", productId: "", inStock: false, fallbackCat: "Tops" }
+          ]
         }),
         page: "home",
         filterCat: "All",
@@ -2016,6 +2075,88 @@
         }
       }
 
+      var DEFAULT_VB_SLOTS = [
+        { label: "Burgundy Gowns", productId: "", inStock: false, fallbackCat: "Dresses" },
+        { label: "Ivory Kurta Sets", productId: "", inStock: false, fallbackCat: "Kurta Sets" },
+        { label: "Dusty Rose Edit", productId: "", inStock: false, fallbackCat: "Dupattas" },
+        { label: "Cream Co-Ords", productId: "", inStock: false, fallbackCat: "Tops" }
+      ];
+
+      function getVbSlots() {
+        var s = state.settings.vbSlots;
+        if (Array.isArray(s) && s.length === 4) return s;
+        return DEFAULT_VB_SLOTS.map(function (d) { return Object.assign({}, d); });
+      }
+
+      function renderVbHotspots() {
+        var slots = getVbSlots();
+        slots.forEach(function (slot, idx) {
+          var btn = document.getElementById("vb-slot-btn-" + idx);
+          if (!btn) return;
+          var labelEl = btn.querySelector(".vb-slot-label");
+          var prod = slot.productId ? state.products.find(function (p) { return p.id === slot.productId; }) : null;
+          var isAvailable = Boolean(prod && slot.inStock);
+          var displayTitle = prod ? prod.name : (slot.label || DEFAULT_VB_SLOTS[idx].label);
+
+          btn.classList.toggle("oos", !isAvailable);
+          if (labelEl) {
+            labelEl.textContent = isAvailable ? displayTitle : (displayTitle + " · Out of Stock");
+          }
+
+          btn.onclick = function () {
+            if (isAvailable && prod) {
+              closeVirtualBoutique();
+              openPDP(prod.id);
+            } else {
+              // Show Out of Stock modal with WhatsApp Notify Me button
+              var modal = document.getElementById("vb-oos-modal");
+              var titleEl = document.getElementById("vb-oos-title");
+              var waBtn = document.getElementById("vb-oos-wa-btn");
+              if (titleEl) titleEl.textContent = displayTitle;
+              var waNum = (state.settings.whatsapp || "917306314164").replace(/\D/g, "");
+              var waMsg = "Hi OVIYAM, please notify me when *" + displayTitle + "* is back in stock!";
+              if (waBtn) waBtn.href = "https://wa.me/" + waNum + "?text=" + encodeURIComponent(waMsg);
+              if (modal) modal.classList.add("open");
+            }
+          };
+        });
+        var oosClose = document.getElementById("vb-oos-close-btn");
+        if (oosClose) {
+          oosClose.onclick = function () {
+            document.getElementById("vb-oos-modal").classList.remove("open");
+          };
+        }
+      }
+
+      function renderAdminVbSlots() {
+        var container = document.getElementById("admin-vb-slots");
+        if (!container) return;
+        var slots = getVbSlots();
+        var slotNames = ["Slot 1 · Left Front", "Slot 2 · Left Second", "Slot 3 · Right First", "Slot 4 · Right Second"];
+        var prodOpts = '<option value="">— Preset Display (No Product Linked) —</option>' +
+          state.products.map(function (p) {
+            return '<option value="' + p.id + '">' + p.name + ' (' + inr(p.price) + ')</option>';
+          }).join("");
+
+        container.innerHTML = slots.map(function (slot, idx) {
+          return '<div class="card-box" style="padding:12px;display:flex;flex-direction:column;gap:8px;background:var(--cream)">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center">' +
+            '<strong style="font-size:12px;color:var(--burgundy)">' + slotNames[idx] + '</strong>' +
+            '<select class="select" data-vb-status="' + idx + '" style="width:auto;height:34px;font-size:11px;padding:0 8px">' +
+            '<option value="in"' + (slot.inStock ? ' selected' : '') + '>In Stock</option>' +
+            '<option value="out"' + (!slot.inStock ? ' selected' : '') + '>Out of Stock</option>' +
+            '</select></div>' +
+            '<input class="input" data-vb-label="' + idx + '" value="' + (slot.label || DEFAULT_VB_SLOTS[idx].label).replace(/"/g, '&quot;') + '" placeholder="Preset label (e.g. Burgundy Gown)" style="height:40px;font-size:13px" />' +
+            '<select class="select" data-vb-prod="' + idx + '" style="height:40px;font-size:13px">' + prodOpts + '</select>' +
+            '</div>';
+        }).join("");
+
+        slots.forEach(function (slot, idx) {
+          var sel = container.querySelector('[data-vb-prod="' + idx + '"]');
+          if (sel && slot.productId) sel.value = slot.productId;
+        });
+      }
+
       function closeVirtualBoutique() {
         var overlay = document.getElementById("vb-cinematic-overlay");
         var video = document.getElementById("vb-enter-video");
@@ -2073,14 +2214,7 @@
             navigate("shop");
           };
         }
-        interior.querySelectorAll("[data-vb-cat]").forEach(function (btn) {
-          btn.onclick = function () {
-            var cat = btn.getAttribute("data-vb-cat");
-            closeVirtualBoutique();
-            state.filterCat = cat;
-            navigate("shop");
-          };
-        });
+        renderVbHotspots();
       }
 
       function renderHome() {
@@ -2629,6 +2763,7 @@
           renderAdminOrders();
           renderAdminInventory();
           renderPendingPhotos();
+          renderAdminVbSlots();
           document.getElementById("admin-portal-modal").classList.add("open");
           document.body.classList.add("admin-active");
         } else { document.getElementById("admin-pw-err").style.display = "block"; }
@@ -2640,6 +2775,23 @@
         if (layoutSel) state.settings.storeLayout = layoutSel.value || "classic";
         if (state.settings.storeLayout === "virtual" && prevLayout !== "virtual") {
           sessionStorage.removeItem("oviyam_vb_entered");
+        }
+        var slotContainer = document.getElementById("admin-vb-slots");
+        if (slotContainer) {
+          var updatedSlots = [];
+          for (var si = 0; si < 4; si++) {
+            var lblEl = slotContainer.querySelector('[data-vb-label="' + si + '"]');
+            var prodEl = slotContainer.querySelector('[data-vb-prod="' + si + '"]');
+            var stEl = slotContainer.querySelector('[data-vb-status="' + si + '"]');
+            var pId = prodEl ? prodEl.value : "";
+            updatedSlots.push({
+              label: (lblEl && lblEl.value.trim()) ? lblEl.value.trim() : DEFAULT_VB_SLOTS[si].label,
+              productId: pId,
+              inStock: stEl ? (stEl.value === "in") : false,
+              fallbackCat: DEFAULT_VB_SLOTS[si].fallbackCat
+            });
+          }
+          state.settings.vbSlots = updatedSlots;
         }
         state.settings.announceText = document.getElementById("set-announce").value.trim() || "Complimentary Shipping on Orders Above ₹2,999 · COD (₹100 Advance)";
         state.settings.freeShipThreshold = Math.max(0, Number(document.getElementById("set-freeship").value) || 2999);
